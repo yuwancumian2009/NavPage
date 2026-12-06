@@ -1,3 +1,6 @@
+## 2.7.10
+- frpc 自愈补漏：进程活着但 admin API 显示 0 条隧道（登录卡住）连续两轮就强制重启，不再只判「进程活着 + 配置没变」。
+
 ## 2.7.9
 - magpie 小组件「今日消耗」改用面板口径：/api/usage/quotas 的 moreDaily 今日数值（之前用的 /api/usage credits 偏大）。
 

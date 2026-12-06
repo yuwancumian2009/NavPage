@@ -10,6 +10,7 @@
 """
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
@@ -53,6 +54,8 @@ class FrpManager:
         self.last_cfg = ""
         self.last_cfg_obj: dict = {}
         self.started_at = 0
+        # 「进程活着但一条隧道都没注册」连续命中次数（自愈用，见 apply）
+        self._strikes = 0
         self.error = ""
 
     # ---------------------------------------------------------------- 配置
@@ -132,6 +135,22 @@ class FrpManager:
         except Exception:
             disk = ""
         changed = text != disk or not self._alive()
+        force_restart = False
+        if not changed and proxies and self._alive():
+            # 2026-12-06 事故：frpc 半夜断开后进程没退出、只反复 "connect to server
+            # error: EOF"，admin API 里 0 条隧道。原来的判定是「进程活着 + 配置没变
+            # = 不动」，于是 45 秒一次的自愈循环跑了一夜也没修好，69 条隧道全天离线。
+            # 现在补一条：期望有隧道却连续两轮（约 90 秒）一条都没注册，就强制重启。
+            n = self._proxy_count()
+            if n == 0:
+                self._strikes += 1
+                if self._strikes >= 2:
+                    self.log("frpc 活着但 0 条隧道注册（登录疑似卡住），强制重启")
+                    self._strikes = 0
+                    changed = True
+                    force_restart = True
+            else:
+                self._strikes = 0
         if changed:
             try:
                 with open(self.cfg_path, "w", encoding="utf-8") as f:
@@ -142,7 +161,8 @@ class FrpManager:
             # 只有隧道列表变了就热重载：frpc 重读配置，进程不动，其它隧道不断。
             # 连接层参数（地址/端口/协议/token）变了，或热重载不可用，才退回重启进程。
             conn_changed = self._conn_sig(cfg) != self._conn_sig(prev_cfg)
-            if self._alive() and not conn_changed and self._admin_reload():
+            # force_restart：登录卡死时热重载救不回来（进程不会重新握手），必须重启进程
+            if self._alive() and not conn_changed and not force_restart and self._admin_reload():
                 self.last_cfg = text
                 self.log("frpc 配置已热重载（隧道未中断）")
             else:
@@ -173,6 +193,20 @@ class FrpManager:
     # ---------------------------------------------------------------- 进程
     def _alive(self) -> bool:
         return bool(self.proc and self.proc.poll() is None)
+
+    def _proxy_count(self):
+        """frpc admin API 里已注册的隧道数；接口探不到返回 None（不据此判断）。"""
+        try:
+            req = urllib.request.Request(ADMIN_BASE + "/api/status", method="GET")
+            with urllib.request.urlopen(req, timeout=3) as r:
+                d = json.loads((r.read() or b"{}").decode() or "{}")
+        except Exception:
+            return None
+        n = 0
+        for v in (d or {}).values():
+            if isinstance(v, list):
+                n += len(v)
+        return n
 
     def _restart(self, bin_path: str):
         self.stop()

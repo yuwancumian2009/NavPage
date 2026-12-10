@@ -1752,33 +1752,33 @@
               </thead>
               <tbody>
                 <tr v-for="r in imgRows" :key="r.container">
-                  <td>
+                  <td data-l="容器">
                     <div class="np-strong">{{ r.container }}</div>
                     <div class="np-muted">
                       <span v-if="r.project" class="np-chip">{{ r.project }}</span>
                       <span class="np-chip" :class="{warn: r.state !== 'running'}">{{ r.state }}</span>
                     </div>
                   </td>
-                  <td class="np-url">{{ r.image }}</td>
-                  <td>
+                  <td class="np-url" data-l="镜像">{{ r.image }}</td>
+                  <td data-l="状态">
                     <span class="np-imgst" :class="[r.status, { local: r.local_only }]">
                       {{ r.local_only ? '本地镜像'
                          : (r.status === 'outdated' ? '可更新' : (r.status === 'current' ? '已最新' : '未知')) }}
                     </span>
                     <span v-if="r.last_fail" class="np-fail-tag" :title="r.last_fail">上次失败</span>
                   </td>
-                  <td class="np-muted np-mono"
+                  <td class="np-muted np-mono" data-l="本地 / 远程"
                       :title="r.digest_missing ? '这个镜像没有 RepoDigests（飞牛面板/离线包导入），这里比的是镜像 config digest' : ''">
                     {{ r.local_digest || '—' }}<br>
                     <span :class="{ 'np-warn-txt': r.status === 'outdated' }">{{ r.remote_digest || '—' }}</span>
                   </td>
-                  <td class="c-center">
+                  <td class="c-center" data-l="自动更新">
                     <el-checkbox :model-value="isAutoName(r.container)"
                                  :disabled="!!r.local_only"
                                  :title="r.local_only ? '本地构建的镜像没有远端版本可比' : '定时检查到更新时自动更新这个容器'"
                                  @change="toggleAutoName(r.container, $event)"></el-checkbox>
                   </td>
-                  <td>
+                  <td data-l="操作">
                     <div class="np-row-busy" v-if="imgUpdatingName === r.container">
                       <span class="np-task-dot"></span>{{ imgPct > 0 && imgPhase === 'pull' ? imgPct + '%' : '进行中' }}
                     </div>

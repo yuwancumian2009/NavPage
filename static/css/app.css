@@ -1460,3 +1460,67 @@ html.dark .np-hint.np-warn code { color: #e6a23c; background: #3a2c1c; }
 .np-fail-tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:8px;
   background:rgba(230,162,60,.16);color:#e6a23c;font-size:11px;line-height:18px;
   cursor:help;white-space:nowrap}
+
+/* ---------------- 手机端：镜像页改卡片（2026-12-11 用户反馈） ----------------
+   问题：镜像表是桌面的六列表格，手机端靠 .ep-table{min-width:640px} 横向滑动兜住，
+   390px 屏上「更新」按钮在 x≈631，必须往右滑才点得到（实测截图 + DOM 测量确认）。
+   对照项目表（.np-items-table）已有的卡片化做法，把每行摊成一张卡：
+   容器名 + 状态在首行，镜像/摘要/自动更新分行，操作按钮整行铺底（高 40px）。
+   注意：单元格没有 c-xxx 类（那些类只在表头 th 上），只能按 nth-child 定位。 */
+@media (max-width: 768px) {
+  .np-img-table { display: block; min-width: 0; width: 100%; table-layout: auto; }
+  .np-img-table thead { display: none; }
+  .np-img-table tbody { display: block; }
+  .np-img-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 10px; row-gap: 5px; align-items: start;
+    border: 1px solid #ebeef5; border-radius: 12px; background: #fff;
+    padding: 11px 12px; margin-bottom: 9px;
+  }
+  .np-img-table tbody tr:hover td { background: transparent; }
+  .np-img-table tbody td {
+    display: block; width: auto; padding: 0; border: 0;
+    white-space: normal; overflow: visible; text-overflow: clip;
+  }
+  /* 1 容器名 · 3 状态 */
+  .np-img-table tbody td:nth-child(1) { grid-column: 1; grid-row: 1; }
+  .np-img-table tbody td:nth-child(1) > div.np-strong { white-space: normal; font-size: 14px; }
+  .np-img-table tbody td:nth-child(3) { grid-column: 2; grid-row: 1; justify-self: end; text-align: right; }
+  /* 2 镜像名 */
+  .np-img-table tbody td:nth-child(2) {
+    grid-column: 1 / -1; grid-row: 2;
+    font-size: 11.5px; line-height: 1.45; color: #909399; word-break: break-all;
+  }
+  /* 4 本地/远程摘要 · 5 自动更新：虚线分隔的「标签 + 值」行 */
+  .np-img-table tbody td:nth-child(4),
+  .np-img-table tbody td:nth-child(5) {
+    grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding-top: 6px; border-top: 1px dashed #ebeef5;
+  }
+  .np-img-table tbody td:nth-child(4)::before,
+  .np-img-table tbody td:nth-child(5)::before {
+    flex: none; font-size: 11px; color: #a8abb2; font-family: inherit;
+  }
+  .np-img-table tbody td:nth-child(4)::before { content: "本地 / 远程"; }
+  .np-img-table tbody td:nth-child(5)::before { content: "自动更新"; }
+  .np-img-table tbody td:nth-child(4) .np-mono {
+    font-size: 11px; line-height: 1.5; text-align: right; word-break: break-all;
+  }
+  /* 6 操作：整行按钮，拇指够得到 */
+  .np-img-table tbody td:nth-child(6) {
+    grid-column: 1 / -1; margin-top: 3px; padding-top: 8px; border-top: 1px dashed #ebeef5;
+  }
+  .np-img-table tbody td:nth-child(6) .el-button {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; height: 40px; margin: 0; font-size: 14px;
+    border: 1px solid #a0cfff; border-radius: 10px;
+  }
+  .np-img-table tbody td:nth-child(6) .el-button:hover { background: #ecf5ff; }
+  .np-img-table tbody td:nth-child(6) .np-row-busy { justify-content: center; height: 40px; }
+}
+html.dark .np-img-table tbody tr { background: #1d2025; border-color: #3a3f45; }
+html.dark .np-img-table tbody td:nth-child(4),
+html.dark .np-img-table tbody td:nth-child(5),
+html.dark .np-img-table tbody td:nth-child(6) { border-top-color: #3a3f45; }
+html.dark .np-img-table tbody td:nth-child(6) .el-button { border-color: #4a5563; }

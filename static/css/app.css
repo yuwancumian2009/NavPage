@@ -1524,3 +1524,21 @@ html.dark .np-img-table tbody td:nth-child(4),
 html.dark .np-img-table tbody td:nth-child(5),
 html.dark .np-img-table tbody td:nth-child(6) { border-top-color: #3a3f45; }
 html.dark .np-img-table tbody td:nth-child(6) .el-button { border-color: #4a5563; }
+
+/* 镜像页权限提示条（2.7.13）：开关没开 / 代理拦写操作时，别再只给一个灰按钮 */
+.np-perm-warn {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin: 0 0 10px; padding: 10px 12px; border-radius: 10px;
+  background: #fdf6ec; border-left: 3px solid #e6a23c; color: #8a5a12;
+  font-size: 12.5px; line-height: 1.6;
+}
+.np-perm-warn .np-perm-txt { flex: 1 1 260px; min-width: 0; }
+.np-perm-warn code { background: rgba(230,162,60,.14); padding: 0 4px; border-radius: 4px; }
+.np-perm-warn.warn { background: #fef0f0; border-left-color: #f56c6c; color: #a13b3b; }
+.np-perm-warn.warn code { background: rgba(245,108,108,.14); }
+html.dark .np-perm-warn { background: #2a2018; color: #e6a23c; }
+html.dark .np-perm-warn.warn { background: #2a1a1a; color: #f56c6c; }
+@media (max-width: 768px) {
+  .np-perm-warn { padding: 9px 10px; font-size: 12px; }
+  .np-perm-warn .el-button { width: 100%; }
+}

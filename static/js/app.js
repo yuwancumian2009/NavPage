@@ -890,7 +890,7 @@
       const gwProxying = ref(0);
       const GW_KEYS = [
         'gw_enabled', 'gw_http_port', 'gw_https_port', 'gw_root_domain', 'gw_wildcard',
-        'gw_wan_scheme', 'gw_target_host', 'gw_upstream_scheme', 'gw_verify_tls',
+        'gw_wan_scheme', 'gw_wan_port', 'gw_target_host', 'gw_upstream_scheme', 'gw_verify_tls',
         'gw_auto_proxy', 'gw_auto_cert', 'gw_acme_email', 'gw_acme_env', 'gw_acme_dir',
         'gw_acme_insecure', 'gw_cert_days', 'gw_dns_wait',
         'dns_provider', 'dns_creds',
@@ -2764,6 +2764,35 @@
         return imgUpdating.value || !!imgUpdatingName.value;
       });
       const imgError = ref('');
+      // 镜像页权限自检：switch=面板开关，proxy_post=socket-proxy 是否放开写操作。
+      // 2026-12-11 用户反馈「更新按钮点不了」——之前只有灰按钮、没有一句解释。
+      const imgPerm = ref(null);
+      const imgPermBusy = ref(false);
+
+      async function checkImgPerm() {
+        imgPermBusy.value = true;
+        try {
+          const r = await api.get('/api/admin/images/perm', { timeout: 20000 });
+          imgPerm.value = r.data || null;
+        } catch (e) {
+          imgPerm.value = null;
+        } finally {
+          imgPermBusy.value = false;
+        }
+        return imgPerm.value;
+      }
+
+      // 页面上方那条提示里的「开启并自检」：开开关 → 存 → 探一次代理写权限
+      async function enableImageUpdate() {
+        s.value.allow_image_update = true;
+        try { await saveSettings({ allow_image_update: true }); } catch (e) { /* saveSettings 自己会提示 */ }
+        const p = await checkImgPerm();
+        if (p && p.proxy_post) {
+          ElMessage.success('已开启，更新按钮现在可用');
+        } else if (p && p.proxy_post === false) {
+          ElMessage.warning('开关已开，但 socket-proxy 没放开 POST，按提示改 compose 后重建代理容器');
+        }
+      }
       const imgUpdating = ref(false);
       const imgUpdatingName = ref('');
       const imgLog = ref([]);
@@ -2976,6 +3005,7 @@
           }
         } catch (e) { apiErr(e); }
         imgLoading.value = false;
+        if (!imgPerm.value) checkImgPerm();   // 首次进镜像页探一次写权限
         restoreImgTask();   // 刷新页面后把还在跑的更新接回来
       }
       // 日志面板在表格上方，用户可能正滚在表格中间/底部，更新完把日志带进视野
@@ -3613,6 +3643,7 @@
         cmpNew, openComposeNew, fillComposeTpl, createCompose,
         loadCompose, openCompose, saveCompose, upCompose, rebuildCompose,
         imgRows, imgLoading, imgError, imgUpdating, imgUpdatingName, imgLog, imgAllow,
+        imgPerm, imgPermBusy, checkImgPerm, enableImageUpdate,
         imgAnyBusy, imgStep, imgPct, imgPhase, imgElapsed, imgLast, ago,
         imgOutdated, loadImages, updateImage, updateAllImages,
         imgBadge, imgCheckedText, loadImgBadge, openImagesPage,

@@ -913,6 +913,17 @@
                   <div class="np-hint">生成的反代地址用 http 还是 https。</div>
                 </div>
                 <div class="np-field">
+                  <label>外网地址端口</label>
+                  <el-input v-model="s.gw_wan_port" size="small" placeholder="留空 = 跟随监听端口">
+                    <template #prepend>端口</template>
+                  </el-input>
+                  <div class="np-hint">
+                    卡片外网地址拼哪个端口。<b>留空</b> = 用上面的监听端口（NAS 常见，如 <code>域名:18443</code>）；
+                    填 <code>0</code> = <b>不写端口</b>，直接走 80/443（VPS 上前面已有 nginx / 1Panel 终结 TLS 时选这个）；
+                    填 <code>666</code> = 固定用该端口。改完点「保存并应用」，卡片地址会自动重算。
+                  </div>
+                </div>
+                <div class="np-field">
                   <label>转发目标主机</label>
                   <el-input v-model="s.gw_target_host" size="small" placeholder="留空自动取容器网关地址（推荐）"></el-input>
                   <div class="np-hint">卡片内网地址里的 <code>{host}</code> / <code>127.0.0.1</code> 会换成这个主机；留空时自动用默认网关（即 NAS 宿主机），端口用容器映射出来的端口。</div>
@@ -1515,6 +1526,7 @@
               检查更新
             </el-button>
             <el-button size="small" :disabled="!imgOutdated || imgAllow === false" :loading="imgUpdating"
+                       :title="imgAllow === false ? '未开启「允许从面板更新镜像」，见页面上方提示' : ''"
                        @click="updateAllImages">更新全部 {{ imgOutdated }} 个</el-button>
             <span class="np-bar-tip" v-if="imgRows.length">
               共 {{ imgRows.length }} 个容器 · <b class="np-warn-txt">{{ imgOutdated }}</b> 个可更新
@@ -1522,6 +1534,21 @@
             </span>
           </div>
           <div class="np-scroll">
+            <div class="np-perm-warn" v-if="imgAllow === false">
+              <span class="np-perm-txt">
+                <b>镜像更新未开启</b>：面板默认不允许改容器，所以下面每行的「更新」按钮是灰的。
+                开启后还需 <code>navpage-socket-proxy</code> 放开 <code>POST=1</code>，两把锁都打开才能用。
+              </span>
+              <el-button size="small" type="primary" :loading="imgPermBusy" @click="enableImageUpdate">开启并自检</el-button>
+            </div>
+            <div class="np-perm-warn warn" v-else-if="imgPerm && imgPerm.proxy_post === false">
+              <span class="np-perm-txt">
+                <b>socket-proxy 拦住了写操作</b>：面板开关已开，但代理没放开 POST（返回 403）。
+                给 <code>navpage-socket-proxy</code> 加上 <code>POST=1 ALLOW_START=1 ALLOW_STOP=1</code>（强制重建还要 <code>DELETE=1 BUILD=1</code>），
+                重建该容器后再点「重新自检」。
+              </span>
+              <el-button size="small" :loading="imgPermBusy" @click="checkImgPerm">重新自检</el-button>
+            </div>
             <div class="np-hint">
               这里显示的是<b>上一次检查的结果</b>（打开页面不会自动去查，省得每次进来都等和耗 Docker Hub 配额）；
               要看最新状态点左上「检查更新」，一次检查的结果缓存 {{ Math.round((s.image_check_cache || 3600) / 60) }} 分钟。
@@ -1784,6 +1811,7 @@
                     </div>
                     <el-button size="small" text type="primary" v-else
                                :disabled="imgAllow === false || imgAnyBusy"
+                               :title="imgAllow === false ? '未开启「允许从面板更新镜像」，见页面上方提示' : ''"
                                @click="updateImage(r)">{{ r.local_only ? '重建' : '更新' }}</el-button>
                   </td>
                 </tr>

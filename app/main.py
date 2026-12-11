@@ -1493,6 +1493,19 @@ def admin_images(refresh: int = 0, cached: int = 0, auto_apply: int = 0, _=Depen
             "auto": _auto_status(s)}
 
 
+@app.get("/api/admin/images/perm")
+def images_perm(_=Depends(require_admin)):
+    """镜像页的权限自检：面板开关 + socket-proxy 是否放开写操作。
+
+    2026-12-11 用户反馈「甲骨文上的更新按钮点不了」：开关默认关，界面上又没有任何解释，
+    按钮只是灰着，看起来像 bug。这里把两把锁的状态直接暴露给前端显示。
+    """
+    s = db.get_settings()
+    ok, detail = dockerapi.probe_write()
+    return {"ok": True, "switch": bool(s.get("allow_image_update")),
+            "proxy_post": ok, "detail": detail}
+
+
 @app.get("/api/admin/images/badge")
 def admin_images_badge(_=Depends(require_admin)):
     """顶部「可更新镜像」角标用的轻量接口：只读上次结果，绝不联网。
@@ -3862,6 +3875,10 @@ def gw_save_settings(body: GwSettingsBody, _=Depends(require_admin)):
     db.update_settings(patch)
     moved = _remap_cards_on_domain_change(before, patch)
     _run_bg(_gw_or_404().reload_all())
+    # 外网地址的口径变了（端口/协议）→ 立刻把自动生成的卡片地址重算一遍，
+    # 否则用户改完设置还得手动点「同步全部」，卡片上还挂着旧端口（2.7.13）。
+    if any(str(before.get(k)) != str(patch.get(k)) for k in ("gw_wan_port", "gw_wan_scheme") if k in patch):
+        _run_bg(_gw_sync_all(issue=False))
     out = {"ok": True, "saved": list(patch.keys())}
     if moved:
         out["remapped"] = moved

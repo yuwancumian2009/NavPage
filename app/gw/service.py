@@ -163,6 +163,39 @@ def url_port(url: str) -> int:
         return 0
 
 
+def build_wan_url(cfg: dict, domain: str) -> str:
+    """卡片「外网地址」= 协议 + 域名 + 可选端口。
+
+    端口有三种来源（2026-12-11 用户反馈：甲骨文上前面有 nginx 终结 443，卡片却带 :18443 点不开；
+    NAS 上反代监听 666 时又确实需要带端口）：
+
+    - `gw_wan_port` 留空 → 跟随监听端口（`gw_https_port` / `gw_http_port`），NAS 默认行为；
+    - `gw_wan_port` = 0（或 none/-/off）→ **不写端口**，走 80/443，适合 VPS 上已有反代；
+    - `gw_wan_port` = 数字 → 固定拼该端口。
+
+    协议默认端口（https 443 / http 80）不拼后缀，避免 https://a.com:443 这种冗余。
+    """
+    scheme = (cfg.get("gw_wan_scheme") or "https").lower()
+    if scheme not in ("http", "https"):
+        scheme = "https"
+    default_port = 443 if scheme == "https" else 80
+    listen = int(cfg.get("gw_https_port") or 443) if scheme == "https" \
+        else int(cfg.get("gw_http_port") or 80)
+    raw = cfg.get("gw_wan_port", "")
+    raw = "" if raw is None else str(raw).strip()
+    if raw == "":
+        port = listen
+    elif raw.lower() in ("0", "none", "-", "off"):
+        port = None
+    else:
+        try:
+            port = int(raw)
+        except ValueError:
+            port = listen
+    suffix = "" if port in (None, default_port) else f":{port}"
+    return f"{scheme}://{domain}{suffix}"
+
+
 class Gateway:
     def __init__(self, data_dir: str, cfg_fn, items_fn, log_fn=None, items_all_fn=None):
         self.data_dir = data_dir
@@ -524,18 +557,7 @@ class Gateway:
     def item_addresses(self, item: dict) -> dict:
         domain = self.domain_for(item)
         frp_url = self.frp_url_for(item)
-        cfg = self.cfg()
-        wan = ""
-        if domain:
-            scheme = (cfg.get("gw_wan_scheme") or "https").lower()
-            # 端口要跟协议配套：http 用 gw_http_port，https 用 gw_https_port。
-            # （2026-10-25 实测踩到：选 http 却拼了 18443，链接直接打不开）
-            if scheme == "https":
-                port = int(cfg.get("gw_https_port") or 443)
-            else:
-                port = int(cfg.get("gw_http_port") or 80)
-            suffix = "" if (scheme == "https" and port == 443) or (scheme == "http" and port == 80) else f":{port}"
-            wan = f"{scheme}://{domain}{suffix}"
+        wan = build_wan_url(self.cfg(), domain) if domain else ""
         return {"proxy_domain": domain, "url_wan": wan, "url_frp": frp_url}
 
     async def sync_item(self, item: dict, issue: bool = True) -> dict:

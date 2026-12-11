@@ -167,6 +167,11 @@ DEFAULT_SETTINGS = {
     "gw_upstream_scheme": "http",   # 转发到容器时用的协议
     "gw_verify_tls": False,         # 转发到 https 后端时是否校验证书（自签常关）
     "gw_wan_scheme": "https",       # 卡片「外网地址」用 https 还是 http（跟着监听端口走）
+    # 卡片外网地址拼哪个端口（2.7.13）：
+    #   ""  = 跟随监听端口（gw_https_port / gw_http_port），NAS 默认；
+    #   "0" = 不写端口，走 80/443，适合 VPS 上已有 nginx/1Panel 终结 TLS；
+    #   数字 = 固定用该端口。
+    "gw_wan_port": "",
     "gw_wildcard": True,            # 一张 *.根域名 通配符证书覆盖所有卡片，省签发次数
     "gw_target_host": "",           # 转发目标主机：留空自动用容器默认网关（=宿主机）
     "gw_dns_wait": 8,               # DNS-01 写完 TXT 后等多少秒再让 ACME 去验

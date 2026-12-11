@@ -66,6 +66,22 @@ def _delete(path, params=None):
         return c.delete(path, params=params)
 
 
+def probe_write():
+    """探测 Docker API 写权限（socket-proxy 有没有放开 POST）。
+
+    用 `POST /auth` 当探针：它是幂等的鉴权调用，不创建/删除/启动任何东西，
+    但和「更新镜像」走同一条 POST 通道，被代理拦住时同样 403。
+    返回 (ok, detail)。
+    """
+    try:
+        r = _post("/auth", json_body={"username": "", "password": "", "serveraddress": ""})
+        if r.status_code in (200, 204):
+            return True, {"status": r.status_code}
+        return False, {"status": r.status_code, "body": (r.text or "")[:200]}
+    except Exception as e:
+        return False, {"error": f"{type(e).__name__}: {e}"}
+
+
 # ------------------------------------------------------------------ 镜像更新
 
 def image_inspect(image):

@@ -328,7 +328,7 @@ DNS 通配记录               ✓ *.frp.example.com → VPS IP
 |---|---|
 | 环境变量 | `NAVPAGE_DATA`（数据目录，默认 `/data`）、`NAVPAGE_DEFAULT_PASSWORD`、`DOCKER_HOST`、`NAVPAGE_COMPOSE_ROOT` |
 | 网络与安全 | 改密码、信任代理头、允许的 Host |
-| 网关 → 反向代理 | 开关、根域名、HTTP/HTTPS 监听端口（默认 8081 / 18443）、通配符、上游 TLS 校验 |
+| 网关 → 反向代理 | 开关、根域名、HTTP/HTTPS 监听端口（默认 8081 / 18443）、**外网地址端口**（留空=跟随监听端口 / `0`=不写端口走 80·443 / 数字=固定端口）、通配符、上游 TLS 校验 |
 | 网关 → 证书 | 自动签发/续期、ACME 邮箱、CA 环境（LE 正式 / 测试）、提前续期天数 |
 | 网关 → DNS 凭据 | 服务商 + 凭据，证书和 DDNS 共用 |
 | 网关 → WAF | 开关、模式（拦截/观察）、IP 黑白名单、UA、路径、方法、CC 限速 |

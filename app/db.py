@@ -38,6 +38,12 @@ DEFAULT_ENGINES = [
 # 镜像里带固定默认密码等于把所有部署者的初始口令一起发出去。
 DEFAULT_PASSWORD = (os.environ.get("NAVPAGE_DEFAULT_PASSWORD") or "").strip()
 
+# 2.7.12 起：NAVPAGE_DEFAULT_PASSWORD 不再「只在首次初始化生效」。
+# 每次启动比对它的指纹（存在 settings.default_password_seed），**值变了就同步改密码**，
+# 这样「改 compose 里的密码 → 重建容器」就能生效，而 UI 里改过密码的部署不会被打回旧值。
+# 想无条件覆盖（例如指纹机制上线前就已经改过 compose 的部署），用 NAVPAGE_ADMIN_PASSWORD。
+ADMIN_PASSWORD = (os.environ.get("NAVPAGE_ADMIN_PASSWORD") or "").strip()
+
 # 允许写入的键白名单（防止前端塞垃圾）
 DEFAULT_SETTINGS = {
     "site_title": "我的导航",
@@ -114,6 +120,7 @@ DEFAULT_SETTINGS = {
     "agent_public_base": "",
     "require_login": True,
     "admin_password_hash": "",
+    "default_password_seed": "",   # 上次生效的 NAVPAGE_DEFAULT_PASSWORD 指纹（见 db.init）
     "secret": "",
     "search_engines": DEFAULT_ENGINES,
     "search_engine_default": 0,
@@ -284,6 +291,15 @@ def conn():
         return _conn
 
 
+def _pw_fingerprint(pw):
+    """NAVPAGE_DEFAULT_PASSWORD 的指纹。
+
+    用每实例的 secret 做 pepper：即便 navpage.db 泄露，也没法拿它离线猜管理员口令。
+    """
+    secret = (get_settings().get("secret") or "")[:32]
+    return hashlib.sha256((secret + "|" + pw).encode()).hexdigest()[:16]
+
+
 def init():
     c = conn()
     with _lock:
@@ -295,16 +311,41 @@ def init():
         update_settings({"secret": secrets.token_hex(32)})
     if not s.get("admin_password_hash"):
         # 首次部署：写入初始密码，同时要求登录
-        pw = DEFAULT_PASSWORD or secrets.token_urlsafe(12)
-        update_settings({"admin_password_hash": _hash_password(pw),
-                         "require_login": True})
+        pw = ADMIN_PASSWORD or DEFAULT_PASSWORD or secrets.token_urlsafe(12)
+        patch = {"admin_password_hash": _hash_password(pw), "require_login": True}
         if DEFAULT_PASSWORD:
+            patch["default_password_seed"] = _pw_fingerprint(DEFAULT_PASSWORD)
+        update_settings(patch)
+        if ADMIN_PASSWORD:
+            print("[navpage] 首次启动：管理员密码取自 NAVPAGE_ADMIN_PASSWORD。", flush=True)
+        elif DEFAULT_PASSWORD:
             print("[navpage] 首次启动：管理员密码取自 NAVPAGE_DEFAULT_PASSWORD。", flush=True)
         else:
             print("[navpage] 首次启动：未设置 NAVPAGE_DEFAULT_PASSWORD，"
                   f"已随机生成管理员密码：{pw}", flush=True)
             print("[navpage] 请登录后在「网络与安全」页签修改，"
                   "或用 NAVPAGE_DEFAULT_PASSWORD 指定初始密码。", flush=True)
+    elif ADMIN_PASSWORD:
+        # 显式强制密码：每次启动都以它为准（改 compose 后重建即生效）
+        if not check_password(ADMIN_PASSWORD):
+            set_password(ADMIN_PASSWORD)
+            print("[navpage] NAVPAGE_ADMIN_PASSWORD 已生效：管理员密码已更新。", flush=True)
+    elif DEFAULT_PASSWORD:
+        cur = _pw_fingerprint(DEFAULT_PASSWORD)
+        seed = (s.get("default_password_seed") or "").strip()
+        if not seed:
+            # 老部署升级到 2.7.12：只登记指纹，不改密码（避免 compose 里留着 changeme
+            # 的存量部署被改回弱口令）；用户想立刻生效可改用 NAVPAGE_ADMIN_PASSWORD。
+            update_settings({"default_password_seed": cur})
+            if not check_password(DEFAULT_PASSWORD):
+                print("[navpage] 提示：NAVPAGE_DEFAULT_PASSWORD 与当前密码不一致，本次未改动密码。"
+                      "要立即改成该值，请设置 NAVPAGE_ADMIN_PASSWORD，"
+                      "或再次修改 NAVPAGE_DEFAULT_PASSWORD 的值后重建。", flush=True)
+        elif seed != cur:
+            # 值被改过 → 同步密码（这就是「改 compose 密码 → 重建生效」）
+            set_password(DEFAULT_PASSWORD)
+            update_settings({"default_password_seed": cur})
+            print("[navpage] 检测到 NAVPAGE_DEFAULT_PASSWORD 变更：管理员密码已同步更新。", flush=True)
 
 
 def detect_host_ip():

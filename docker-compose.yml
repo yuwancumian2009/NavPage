@@ -21,10 +21,13 @@ services:
     environment:
       TZ: Asia/Shanghai
       NAVPAGE_DATA: /data
-      # ↓ 首次启动的管理员初始密码 —— 部署前请改成你自己的密码。
-      #   只在数据库里还没有密码时生效（已有部署改这里不会覆盖现有密码）；
+      # ↓ 管理员密码 —— 部署前请改成你自己的密码。
+      #   首次启动写入；之后改这里再 `docker compose up -d` 重建，密码会跟着改
+      #   （2.7.12 起按「值是否变过」判断，UI 里改过的密码不会被打回旧值）。
       #   删掉这一行则随机生成一个并打印到容器日志。
       NAVPAGE_DEFAULT_PASSWORD: changeme
+      # 忘了密码 / 想一步强制改：取消下面这行注释并填新密码，重建即生效，改完可再注释掉。
+      # NAVPAGE_ADMIN_PASSWORD: 你的新密码
       # 走 socket-proxy，不把裸 docker.sock 交给应用容器
       DOCKER_HOST: tcp://navpage-socket-proxy:2375
       # Compose 管理扫描的根目录（容器内路径与宿主机一致，见下面 volumes）

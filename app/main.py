@@ -903,6 +903,7 @@ def admin_state(request: Request, _=Depends(require_admin)):
     safe = dict(s)
     safe.pop("admin_password_hash", None)
     safe.pop("secret", None)
+    safe.pop("default_password_seed", None)
     ctx = netutil.host_context(request, s)
     return {
         "ok": True,
@@ -1958,6 +1959,7 @@ def update_settings(body: SettingsBody, _=Depends(require_admin)):
     safe = dict(s)
     safe.pop("admin_password_hash", None)
     safe.pop("secret", None)
+    safe.pop("default_password_seed", None)
     return {"ok": True, "settings": safe}
 
 

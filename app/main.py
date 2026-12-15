@@ -3875,9 +3875,10 @@ def gw_save_settings(body: GwSettingsBody, _=Depends(require_admin)):
     db.update_settings(patch)
     moved = _remap_cards_on_domain_change(before, patch)
     _run_bg(_gw_or_404().reload_all())
-    # 外网地址的口径变了（端口/协议）→ 立刻把自动生成的卡片地址重算一遍，
-    # 否则用户改完设置还得手动点「同步全部」，卡片上还挂着旧端口（2.7.13）。
-    if any(str(before.get(k)) != str(patch.get(k)) for k in ("gw_wan_port", "gw_wan_scheme") if k in patch):
+    # 外网地址的口径变了（端口/协议/子域前缀）→ 立刻把自动生成的卡片地址重算一遍，
+    # 否则用户改完设置还得手动点「同步全部」，卡片上还挂着旧端口/旧前缀（2.7.13 / 2.7.15）。
+    if any(str(before.get(k)) != str(patch.get(k))
+           for k in ("gw_wan_port", "gw_wan_scheme", "gw_sub_prefix", "frp_sub_prefix") if k in patch):
         _run_bg(_gw_sync_all(issue=False))
     out = {"ok": True, "saved": list(patch.keys())}
     if moved:
@@ -3947,13 +3948,21 @@ async def _gw_sync_all(issue: bool = True) -> dict:
     items = db.list_items(include_hidden=True)
     n, certs = 0, []
     # 用 sync_item 逐个算 patch：它只补空字段，不会覆盖手填的外网地址（见 service.py 注释）
-    for it in items:
-        r = await svc.sync_item(it, issue=issue)
-        if r.get("patch"):
-            db.update_item(it["id"], r["patch"])
-            n += 1
-        if r.get("cert"):
-            certs.append(r["cert"])
+    # 最多跑 2 轮：第 1 轮改完 url_wan 后，FRP 域名（会参考 url_wan）第 2 轮才收敛，
+    # 比如清空子域前缀时要两轮才能把 url_wan / url_frp 都还原。
+    for _round in range(2):
+        round_n = 0
+        for it in items:
+            r = await svc.sync_item(it, issue=issue)
+            if r.get("patch"):
+                db.update_item(it["id"], r["patch"])
+                it.update(r["patch"])
+                round_n += 1
+            if r.get("cert") and _round == 0:
+                certs.append(r["cert"])
+        n += round_n
+        if not round_n:
+            break
     svc.frp.apply(svc.cfg(), svc.frp_proxies())
     return {"ok": True, "updated": n, "total": len(items), "certs": certs}
 

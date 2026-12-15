@@ -313,6 +313,8 @@ def explain_failure(log: list[str], cfg: dict) -> str:
     if "session shutdown" in text:
         return ("服务端主动关了会话：token 不一致，或两端 frp 版本差太多"
                 "（本项目 frps 镜像固定 v0.61.1，自己另装的建议也升到 0.61.x）。")
-    if "already exists" in text:
-        return "隧道名和同一个 frps 上其他客户端重名了：给「隧道名前缀」填个独一无二的值。"
+    low = text.lower()
+    if "already exists" in text or "already used" in low or "already registered" in low:
+        return ("隧道名或子域被同一个 frps 上其他客户端占了：给「代理名前缀」填个独一无二的值；"
+                "若是另一台 NavPage 实例的同名容器抢了同一个域名，给这边填「子域前缀」（如 nas）。")
     return ""

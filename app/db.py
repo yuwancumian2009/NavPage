@@ -158,6 +158,7 @@ DEFAULT_SETTINGS = {
     "gw_http_port": 8081,        # 反代 HTTP 监听（容器内 80 常被占，默认 8081）
     "gw_https_port": 18443,      # 反代 HTTPS 监听（NAS 443 被 fnOS 占，默认 18443）
     "gw_root_domain": "",        # 根域名：卡片自动反代拼成 <子域名>.<根域名>
+    "gw_sub_prefix": "",         # 子域前缀：多个 NavPage 共用同一根域名时，自动域名拼成 <前缀>-<容器名>.<根域名>
     "gw_auto_proxy": False,      # 扫描导入/同步时，给容器自动建反代并写回卡片
     "gw_auto_cert": True,        # 建反代时自动申请证书
     "gw_acme_email": "",
@@ -205,6 +206,7 @@ DEFAULT_SETTINGS = {
     "frp_server": "",
     "frp_port": 7000,
     "frp_name_prefix": "np-",    # 代理名前缀：同一个 frps 上还有别的 frpc 时避免重名冲突
+    "frp_sub_prefix": "",        # FRP 子域前缀：同一 frps 上有另一台 NavPage 实例时避免同名容器抢域名
     "frp_protocol": "tcp",      # tcp / websocket / wss（frps 藏在 443 反代后面时用 wss）
     "frp_token": "",
     "frp_vhost_http_port": 80,

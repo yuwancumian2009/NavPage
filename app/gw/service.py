@@ -78,6 +78,43 @@ def slugify(text: str, fallback: str = "") -> str:
     return s[:40] or fallback
 
 
+def sub_label(base: str, prefix: str) -> str:
+    """给自动生成的子域标签套实例前缀：prefix='nas' + base='emby' -> 'nas-emby'。
+
+    两台 NavPage 共用同一个域名后缀（一台本机反代、另一台 FRP 指过来）时，
+    同名容器会抢同一个域名；给一边加前缀即可分开。已经带前缀的不重复加。
+    """
+    b = slugify(base)
+    p = slugify(prefix or "")
+    if not b:
+        return b
+    if p and not b.startswith(p + "-"):
+        return f"{p}-{b}"
+    return b
+
+
+def _is_auto_domain(cur_host: str, new_domain: str, prefix: str) -> bool:
+    """cur_host 是不是「子域前缀变化之前自动生成的那个域名」。
+
+    打开前缀：旧自动地址 emby.o.hhxin.top 要迁到 vps-emby.o.hhxin.top；
+    清空前缀：旧地址 vps-emby.o.hhxin.top 要能还原成 emby.o.hhxin.top。
+    只在同一后缀下按子域标签判断，手填的其他域名绝不碰。
+    """
+    if not cur_host or not new_domain or cur_host == new_domain:
+        return False
+    label, _, rest = new_domain.partition(".")
+    cur_label, _, cur_rest = cur_host.partition(".")
+    if not rest or not cur_label or "." in cur_label or cur_rest != rest:
+        return False
+    p = slugify(prefix or "")
+    if p:
+        if label.startswith(p + "-"):
+            return cur_host == f"{label[len(p) + 1:]}.{rest}"
+        return False
+    # 前缀为空：接受「<某个前缀>-<本名>」形态的旧自动域名
+    return cur_label.endswith("-" + label)
+
+
 def url_host(url: str) -> str:
     try:
         return (urlsplit(url).hostname or "").lower()
@@ -264,14 +301,19 @@ class Gateway:
             return forced
         return "https" if port in (443, 8443) else "http"
 
-    def domain_for(self, item: dict) -> str:
-        d = (item.get("proxy_domain") or "").strip().lower()
+    def domain_for(self, item: dict, auto_only: bool = False) -> str:
+        """auto_only=True 时忽略卡片里存的 proxy_domain，只按规则推「当前该用的域名」。
+
+        用来识别卡片上存的是不是「自动生成的旧域名」——改子域前缀后要能把它迁走。
+        """
+        d = "" if auto_only else (item.get("proxy_domain") or "").strip().lower()
         if d:
             return d
         root = (self.cfg().get("gw_root_domain") or "").strip().strip(".").lower()
         if not root:
             return ""
         base = slugify(item.get("container_name") or "") or slugify(item.get("name") or "") or f"app-{item.get('id')}"
+        base = sub_label(base, self.cfg().get("gw_sub_prefix") or "")
         return f"{base}.{root}"
 
     def frp_domain_for(self, item: dict) -> str:
@@ -282,14 +324,17 @@ class Gateway:
         suffix = sub_host or root
         if not suffix:
             return ""
+        prefix = cfg.get("frp_sub_prefix") or ""
         # 卡片上写的短域名（qb2 / emby2 这种）优先当隧道域名：
         # 用户看到的就是这个地址，隧道却按容器名生成的话，点卡片必然 404。
         host = url_host(item.get("url_wan") or "")
         if host.endswith("." + suffix):
             label = host[: -(len(suffix) + 1)]
             if label and "." not in label:
-                return host
-        return f"{base}.{suffix}"
+                if sub_label(label, prefix) == label:
+                    return host
+                base = label          # 旧域名还没带前缀：保留它的子域，套上前缀
+        return f"{sub_label(base, prefix)}.{suffix}"
 
     def frp_url_for(self, item: dict) -> str:
         host = (item.get("url_frp") or "").strip()
@@ -353,6 +398,7 @@ class Gateway:
                 continue
             if d in used_domains:      # 两张卡片写了同一个域名 → 第二张退回容器名
                 base_name = slugify(it.get("container_name") or "") or slugify(it.get("name") or "") or f"app-{it.get('id')}"
+                base_name = sub_label(base_name, cfg.get("frp_sub_prefix") or "")
                 suffix = (cfg.get("frp_subdomain_host") or cfg.get("frp_domain") or "").strip().strip(".").lower()
                 if suffix:
                     d = f"{base_name}.{suffix}"
@@ -380,6 +426,8 @@ class Gateway:
             # 手动建的卡片没有 container_name，slug 就是空串，拼出来是 ".o.hhxin.top"
             # 这种「没有子域」的域名 —— frps 收到会整份配置拒收。没有 slug 就不建别名。
             slug = slugify(it.get("container_name") or "")
+            if slug:
+                slug = sub_label(slug, cfg.get("frp_sub_prefix") or "")
             alias = f"{slug}.{suffix}" if (suffix and slug) else ""
             if alias and alias != d and alias not in used_domains:
                 used_domains.add(alias)
@@ -569,13 +617,26 @@ class Gateway:
         只有当已有外网地址的主机名正好等于我们要生成的那个域名（说明它本来就是自动生成的）
         时，才允许更新（比如根域名改了端口）。
         """
-        addr = self.item_addresses(item)
+        cfg = self.cfg()
+        cur_pd = (item.get("proxy_domain") or "").strip()
+        auto_domain = self.domain_for(item, auto_only=True)
+        # 卡片里存的是自动生成的域名（老前缀或没前缀）→ 跟着当前前缀重算；手填域名不动。
+        pd_is_auto = bool(cur_pd) and bool(auto_domain) and (
+            cur_pd == auto_domain or _is_auto_domain(cur_pd, auto_domain, cfg.get("gw_sub_prefix") or ""))
+        work = item
+        if pd_is_auto and auto_domain != cur_pd:
+            work = dict(item)
+            work["proxy_domain"] = auto_domain
+        addr = self.item_addresses(work)
         cur_wan = (item.get("url_wan") or "").strip()
         cur_frp = (item.get("url_frp") or "").strip()
         patch = {}
-        if addr["proxy_domain"] and not (item.get("proxy_domain") or "").strip():
-            patch["proxy_domain"] = addr["proxy_domain"]
-        if addr["url_wan"] and (not cur_wan or url_host(cur_wan) == addr["proxy_domain"]):
+        if addr["proxy_domain"] and (not cur_pd or pd_is_auto):
+            if addr["proxy_domain"] != cur_pd:
+                patch["proxy_domain"] = addr["proxy_domain"]
+        wan_auto = (url_host(cur_wan) == addr["proxy_domain"]
+                    or _is_auto_domain(url_host(cur_wan), addr["proxy_domain"], cfg.get("gw_sub_prefix") or ""))
+        if addr["url_wan"] and (not cur_wan or wan_auto):
             if addr["url_wan"] != cur_wan:
                 patch["url_wan"] = addr["url_wan"]
         # FRP 地址只给「真有内网目标」的卡片：
@@ -585,7 +646,15 @@ class Gateway:
         thost, tport = self.item_target(item)
         live = _target_listening(thost, tport) if (thost and tport) else False
         has_target = bool(thost and tport)
-        auto_frp = bool(cur_frp) and url_host(cur_frp) == url_host(addr["url_frp"] or "")
+        # 只认「落在本 FRP 域名后缀下」的地址才算自动生成的：
+        # frp_url_for 对非本后缀的手填地址会原样返回，不加上这个判断的话
+        # 手填的 FRP 外链会被当成自动地址、服务一停就被清空（与上面「手填的不动」相悖）。
+        frp_suffix = ((cfg.get("frp_subdomain_host") or cfg.get("frp_domain") or "").strip().strip(".").lower())
+        auto_frp = (bool(cur_frp) and bool(frp_suffix)
+                    and url_host(cur_frp).endswith("." + frp_suffix)
+                    and (url_host(cur_frp) == url_host(addr["url_frp"] or "")
+                         or _is_auto_domain(url_host(cur_frp), url_host(addr["url_frp"] or ""),
+                                            cfg.get("frp_sub_prefix") or "")))
         if addr["url_frp"] and has_target and live and (not cur_frp or auto_frp):
             if addr["url_frp"] != cur_frp:
                 patch["url_frp"] = addr["url_frp"]
@@ -600,13 +669,25 @@ class Gateway:
 
     async def sync_all(self, issue: bool = True) -> dict:
         items = self.items_fn() or []
-        changed, certs = [], []
-        for it in items:
-            r = await self.sync_item(it, issue=issue)
-            if r["patch"]:
-                changed.append(r["patch"])
-            if r.get("cert"):
-                certs.append(r["cert"])
+        changed, certs, seen = [], [], set()
+        # 最多跑 2 轮：第 1 轮改完 url_wan 后，FRP 域名（会参考 url_wan）第 2 轮才收敛，
+        # 例如清空子域前缀时要两轮才能把 url_wan / url_frp 都还原。
+        for _round in range(2):
+            round_changed = False
+            for it in items:
+                r = await self.sync_item(it, issue=issue)
+                if r["patch"]:
+                    round_changed = True
+                    key = (r["id"], tuple(sorted(r["patch"].items())))
+                    if key not in seen:
+                        seen.add(key)
+                        changed.append(r["patch"])
+                    # 让下一轮（以及同轮后续判断）看到更新后的卡片
+                    it.update(r["patch"])
+                if r.get("cert") and _round == 0:
+                    certs.append(r["cert"])
+            if not round_changed:
+                break
         self.frp.apply(self.cfg(), self.frp_proxies())
         return {"total": len(items), "changed": changed, "certs": certs}
 

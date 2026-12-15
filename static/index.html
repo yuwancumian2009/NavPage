@@ -899,6 +899,15 @@
                   <el-input v-model="s.gw_root_domain" size="small" placeholder="example.com"></el-input>
                   <div class="np-hint">卡片的反代域名默认是 <code>容器名.根域名</code>，可逐条改。</div>
                 </div>
+                <div class="np-field">
+                  <label>子域前缀</label>
+                  <el-input v-model="s.gw_sub_prefix" size="small" placeholder="留空 = 不加前缀"></el-input>
+                  <div class="np-hint">
+                    同一根域名被两套 NavPage 共用时（例如甲骨文本机跑一套、NAS 又用 FRP 指过来），
+                    给其中一边填前缀：填 <code>vps</code> 后自动生成的域名是 <code>vps-容器名.根域名</code>，
+                    同名容器就不会抢同一个域名。留空保持 <code>容器名.根域名</code>。
+                  </div>
+                </div>
                 <div class="np-field row">
                   <label>用一张通配符证书</label>
                   <el-switch v-model="s.gw_wildcard"></el-switch>
@@ -1336,6 +1345,14 @@
                     <el-input v-model="s.frp_domain" size="small" placeholder="o.example.com"></el-input>
                   </div>
                   <div class="np-hint">frps 没开 <code>subdomainHost</code> 时用这个：每条卡片按 <code>容器名.后缀</code> 注册 customDomains，DNS 需把 <code>*.后缀</code> 解析到 frps，并由 frps 前面的 nginx 把该域名转到 frps 的 vhost HTTP 端口。</div>
+                </div>
+                <div class="np-field">
+                  <label>子域前缀</label>
+                  <el-input v-model="s.frp_sub_prefix" size="small" placeholder="留空 = 不加前缀"></el-input>
+                  <div class="np-hint">
+                    和另一台 NavPage 的同名容器撞域名时填（比如甲骨文本机反代也在用同一个后缀）：
+                    填 <code>nas</code> 后隧道域名变成 <code>nas-容器名.后缀</code>。改完点「应用配置」，隧道和卡片上的 FRP 地址会一起换。
+                  </div>
                 </div>
                 <div class="np-field">
                   <label>frps 的 HTTP / HTTPS 端口</label>

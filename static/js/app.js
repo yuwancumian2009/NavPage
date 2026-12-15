@@ -889,7 +889,7 @@
       const gwBusy = ref('');
       const gwProxying = ref(0);
       const GW_KEYS = [
-        'gw_enabled', 'gw_http_port', 'gw_https_port', 'gw_root_domain', 'gw_wildcard',
+        'gw_enabled', 'gw_http_port', 'gw_https_port', 'gw_root_domain', 'gw_sub_prefix', 'gw_wildcard',
         'gw_wan_scheme', 'gw_wan_port', 'gw_target_host', 'gw_upstream_scheme', 'gw_verify_tls',
         'gw_auto_proxy', 'gw_auto_cert', 'gw_acme_email', 'gw_acme_env', 'gw_acme_dir',
         'gw_acme_insecure', 'gw_cert_days', 'gw_dns_wait',
@@ -897,7 +897,7 @@
         'ddns_enabled', 'ddns_record', 'ddns_interval', 'ddns_ip_sources',
         'ddns_ip_mode', 'ddns_nic', 'ddns_ip_static',
         'frp_enabled', 'frp_server', 'frp_port', 'frp_protocol', 'frp_name_prefix', 'frp_token', 'frp_scheme',
-        'frp_vhost_http_port', 'frp_vhost_https_port', 'frp_subdomain_host', 'frp_domain',
+        'frp_vhost_http_port', 'frp_vhost_https_port', 'frp_subdomain_host', 'frp_domain', 'frp_sub_prefix',
         'waf_enabled', 'waf_mode', 'waf_ip_allow', 'waf_ip_deny', 'waf_ua_block',
         'waf_path_block', 'waf_block_methods', 'waf_cc_limit', 'waf_cc_window'
       ];

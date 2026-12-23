@@ -196,6 +196,7 @@ body {
   padding: 5px 12px; border-radius: 999px;
   background: transparent; color: rgba(255, 255, 255, .72);
   transition: all .18s;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
 .np-modeswitch button.on { background: rgba(255, 255, 255, .92); color: #1e293b; font-weight: 600; }
 

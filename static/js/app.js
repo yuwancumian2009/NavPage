@@ -1337,10 +1337,62 @@
       }
 
       /* ---------------- 模式 ---------------- */
+      // 按模式挑卡片链接：和服务端 resolve_item() 的兜底链保持完全一致
+      // （lan: 内网→外网→FRP；wan: 外网→FRP→内网；frp: FRP→外网→内网）。
+      // bootstrap 已经把三套地址都下发下来了（url_*_view），所以切模式不必重新请求。
+      function pickItemUrl(it, mode) {
+        const pref = String(it.addr_pref || 'inherit').toLowerCase();
+        let want = (pref === 'inherit' || pref === 'auto' || pref === '') ? mode : pref;
+        if (want !== 'lan' && want !== 'wan' && want !== 'frp') want = 'lan';
+        const lan = it.url_lan_view || '';
+        const wan = it.url_wan_view || '';
+        const frp = it.url_frp_view || '';
+        const chains = {
+          lan: [[lan, 'lan'], [wan, 'wan'], [frp, 'frp']],
+          wan: [[wan, 'wan'], [frp, 'frp'], [lan, 'lan']],
+          frp: [[frp, 'frp'], [wan, 'wan'], [lan, 'lan']]
+        };
+        let url = '', used = 'none';
+        (chains[want] || []).forEach(function (pair) {
+          if (!url && pair[0]) { url = pair[0]; used = pair[1]; }
+        });
+        return { url: url, used: used, wanted: want };
+      }
+
+      // 本地立即切换：不联网、不重新下载 bootstrap（原来每次切换都重拉 220KB JSON，
+      // 手机上要好几秒才有反应）。失败返回 false，调用方再回退到 loadBootstrap()。
+      function applyModeLocal(mode) {
+        if (mode !== 'lan' && mode !== 'wan' && mode !== 'frp') return false;
+        groups.value.forEach(function (g) {
+          (g.items || []).forEach(function (it) {
+            const r = pickItemUrl(it, mode);
+            it.url = r.url;
+            it.used = r.used;
+            it.wanted = r.wanted;
+          });
+        });
+        network.value = Object.assign({}, network.value, { mode: mode });
+        return true;
+      }
+
       function setMode(v) {
         modeChoice.value = v;
         localStorage.setItem(MODE_KEY, v);
-        loadBootstrap();
+        if (v === 'auto') {
+          // 先用已有探测结果立即切换；探测不可用（https 页面/没配内网地址）就用
+          // 服务端上次给的 auto 判定；都不行才回退到重新拉 bootstrap。
+          const c = lanProbe.value;
+          if (c && c.ts && c.ok !== null) applyModeLocal(c.ok ? 'lan' : 'wan');
+          probeLan(false).then(function (ok) {
+            if (modeChoice.value !== 'auto') return;      // 期间用户又切走了
+            if (ok !== null) { applyModeLocal(ok ? 'lan' : 'wan'); return; }
+            const am = (network.value && network.value.auto_mode) || '';
+            if (am === 'lan' || am === 'wan' || am === 'frp') applyModeLocal(am);
+            else loadBootstrap();
+          });
+          return;
+        }
+        if (!applyModeLocal(v)) loadBootstrap();
       }
 
       /* ------------- 内网可达性探测（frp 下区分「在家 / 在外」） -------------
@@ -1445,7 +1497,8 @@
         const ok = await probeLan(force);
         if (ok === null) return;
         const want = ok ? 'lan' : 'wan';
-        if (network.value.mode !== want) await loadBootstrap(true);
+        // 能本地切就本地切（回前台/切网时不用再拉一遍 bootstrap）
+        if (network.value.mode !== want && !applyModeLocal(want)) await loadBootstrap(true);
       }
 
       async function reprobeLan() {
@@ -3106,6 +3159,8 @@
           const row = imgRows.value.find(function (r) { return r.container === container; });
           if (row && !row.local_only) { row.status = 'current'; row.remote_digest = row.local_digest; }
           ElMessage.success(container + ' ' + (res.message || '更新完成'));
+          // 后端已把该镜像的落盘结果标成 current → 立刻刷角标（以前要等整表检查完才变）
+          loadImgBadge();
           loadImages(true);
         } else if (res.success === null) {
           ElMessage.warning(container + '：' + res.message);
@@ -3225,6 +3280,7 @@
         imgUpdatingName.value = '';
         imgUpdating.value = false;
         imgStep.value = ''; imgPct.value = 0; imgPhase.value = '';
+        loadImgBadge();
         await loadImages(true);
         ElMessage.success('批量更新结束：成功 ' + okN + ' 个'
           + (failN ? '，失败/待确认 ' + failN + ' 个' : ''));

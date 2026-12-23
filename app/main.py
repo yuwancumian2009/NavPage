@@ -1671,6 +1671,31 @@ _TASK_LOCK = threading.Lock()
 _CUR_TASK = {"t": None}
 
 
+def _img_mark_updated(image):
+    """更新成功后把落盘的检查结果就地标成「已最新」。
+
+    右上角角标读的是 image_state.json（/api/admin/images/badge 只读它，不联网）。
+    以前更新成功只失效内存缓存、不改落盘状态 → 角标一直挂着旧数字，要等下一次
+    整表「检查更新」（几十个镜像，几十秒）才会减一（用户反馈「更新后角标不实时」）。
+    """
+    key = (image or "").strip()
+    if not key:
+        return False
+    st = _img_state_load()
+    ent = st.get(key)
+    if not isinstance(ent, dict) or ent.get("status") != "outdated":
+        return False
+    ent = dict(ent)
+    ent["status"] = "current"
+    ent["ts"] = time.time()
+    if ent.get("remote"):
+        ent["local"] = ent.get("remote")
+    ent.pop("digest_missing", None)
+    st[key] = ent
+    _img_state_save(st)
+    return True
+
+
 def _run_update_task(t, name, pull):
     """真正干活的那段（跑在自己的线程里）。手动点更新和定时自动更新共用。"""
     ok, msg = False, ""
@@ -1679,6 +1704,12 @@ def _run_update_task(t, name, pull):
     except Exception as e:
         msg = f"内部错误：{type(e).__name__}: {e}"
         t.line(msg)
+    if ok:
+        # 先改落盘状态再 finish：前端轮询看到「结束」后会立刻拉 badge，不能有竞态
+        try:
+            _img_mark_updated(t.image or "")
+        except Exception:
+            pass
     t.finish(ok, msg)
     _img_cache["ts"] = 0.0   # 更新完失效镜像缓存，下次「检查更新」重新比对
     _hist_add({"ts": int(time.time()), "container": name, "image": t.image or "",

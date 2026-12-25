@@ -241,6 +241,14 @@ def read_file(path):
 
 # ------------------------------------------------------------------ 执行
 
+def _log(msg):
+    """把每次 compose 操作的结果打到 stdout（docker logs navpage 可查）。"""
+    try:
+        print(f"[compose] {time.strftime('%Y-%m-%d %H:%M:%S')} {msg}", flush=True)
+    except Exception:
+        pass
+
+
 def _run(cmd, timeout=RUN_TIMEOUT):
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
@@ -322,6 +330,7 @@ def up(path, pull=False):
         except Exception as e:
             return False, f"{type(e).__name__}: {e}", False
     ok, out = _run(cmd)
+    _log(f"up ok={ok} proj={proj} file={real} pull={pull} out={out[-300:]!r}")
     return ok, out, False
 
 
@@ -348,6 +357,7 @@ def rebuild(path, build=True):
         except Exception as e:
             return False, f"{type(e).__name__}: {e}", False
     ok, out = _run(cmd, timeout=1800)
+    _log(f"rebuild ok={ok} proj={proj} file={real} build={build} out={out[-400:]!r}")
     return ok, out, False
 
 
@@ -356,6 +366,7 @@ def save(path, content, restart=False, pull=False):
     real = safe_path(path)
     ok, msg = validate(real, content)
     if not ok:
+        _log(f"save validate_fail file={real} restart={restart} msg={msg[-300:]!r}")
         return {"ok": False, "stage": "validate", "message": msg}
     bak = _backup(real)
     tmp = real + ".navpage-tmp"
@@ -366,9 +377,12 @@ def save(path, content, restart=False, pull=False):
     except Exception as e:
         return {"ok": False, "stage": "write", "message": f"{type(e).__name__}: {e}"}
     res = {"ok": True, "stage": "save", "backup": bak, "message": "已保存"}
+    _log(f"save written file={real} restart={restart} backup={os.path.basename(bak) if bak else ''}")
     if restart:
         up_ok, out, detached = up(real, pull=pull)
         res.update({"ok": up_ok, "stage": "up", "message": out, "detached": detached})
+    else:
+        _log(f"save no_restart file={real}")
     return res
 
 

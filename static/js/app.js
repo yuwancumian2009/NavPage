@@ -2466,7 +2466,10 @@
           d.ok = !!res.ok;
           if (res.stage === 'validate') d.msg = '校验没通过，未写入：\n' + (res.message || '');
           else if (res.ok) d.msg = (restart ? '已重构' : '已保存') + (res.backup ? '（备份 ' + res.backup.split('/').pop() + '）' : '') + (res.message && restart ? '\n' + res.message : '');
-          else d.msg = '失败：' + (res.message || '');
+          else {
+            d.msg = '失败：' + (res.message || '');
+            ElMessage.error((restart ? '重构没成功：' : '保存失败：') + String(res.message || res.stage || '未知原因').slice(0, 140));
+          }
           if (res.ok) {
             d.original = d.content;
             if (res.detached) ElMessage.warning('面板容器正在重建，几秒后自动刷新');
@@ -2476,6 +2479,7 @@
         } catch (e) {
           d.ok = false;
           d.msg = apiMsg(e);
+          ElMessage.error((restart ? '重构没成功：' : '保存失败：') + apiMsg(e));
         }
         d.busy = false;
       }

@@ -84,7 +84,7 @@ DEFAULT_SETTINGS = {
     "image_auto_cron": "0 3 * * *",
     "image_auto_update": False,
     "image_auto_names": [],
-    "image_proxy": "",            # 检查镜像更新走的外网代理，如 http://user:pass@192.168.1.10:7893
+    "image_proxy": "",            # 检查镜像更新走的外网代理，如 http://user:pass@192.168.1.109:7893
     # 检查「是否最新」用的国内镜像站（只对 Docker Hub 镜像生效）。为什么需要它：
     # Docker Hub 按 IP 对匿名请求限流，面板一次要查几十个镜像，很容易整片 HTTP 429，
     # 表现就是「一直显示不出来更新」。走镜像站直连、不占配额、通常 1~3 秒返回。

@@ -1543,3 +1543,34 @@ html.dark .np-perm-warn.warn { background: #2a1a1a; color: #f56c6c; }
   .np-perm-warn { padding: 9px 10px; font-size: 12px; }
   .np-perm-warn .el-button { width: 100%; }
 }
+
+
+/* ---------------- 说明图标 ℹ️（2.7.19）：功能介绍文字收成一个小图标，点开看 ----------------
+   原 `.np-hint` 大段灰底说明块改成 `.np-info`：只有 ℹ️，文字放 `.np-info-txt`（display:none）
+   点击由 app.js 里 setupInfoPop 弹到 body 上的 `.np-info-pop`（fixed，不会被 .np-scroll 裁掉）。 */
+.np-info {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 18px; height: 18px; flex: none; vertical-align: -3px;
+  font-size: 14px; line-height: 1; color: inherit; opacity: .55;
+  cursor: pointer; user-select: none; border-radius: 50%;
+  transition: opacity .15s, background .15s;
+}
+.np-info:hover, .np-info.is-open { opacity: 1; background: rgba(64, 158, 255, .12); }
+.np-info-txt { display: none; }
+.np-info-pop {
+  position: fixed; z-index: 5000; display: none; max-width: min(360px, calc(100vw - 20px));
+  padding: 9px 11px; border-radius: 8px;
+  background: #fff; color: #4b5563; border: 1px solid #e4e7ed;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .16);
+  font-size: 12px; line-height: 1.65; word-break: break-word;
+}
+.np-info-pop.show { display: block; }
+.np-info-pop code { background: #f4f5f7; border-radius: 4px; padding: 1px 5px; font-size: 11.5px; color: #5b6472; }
+html.dark .np-info-pop { background: #1d2025; color: #cfd3dc; border-color: #3a3f45; box-shadow: 0 8px 26px rgba(0, 0, 0, .5); }
+html.dark .np-info-pop code { background: #2a2f37; color: #9cc4ff; }
+.np-field > .np-info { margin-top: 5px; justify-self: start; }
+.np-scroll > .np-info { margin: 0 0 6px; }
+.np-lb-tip .np-info { margin-left: 6px; opacity: .85; }
+/* fold-tip 现在只剩一个 ℹ️：去掉整条横幅的底色/边框，收成右上一行小图标 */
+.np-fold-tip { padding: 0; margin: 0 0 4px; background: none; border: 0; justify-content: flex-end; min-height: 18px; }
+.np-fold-tip::before { display: none; }

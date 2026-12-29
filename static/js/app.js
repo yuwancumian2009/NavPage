@@ -3746,6 +3746,55 @@
     app.component(kebab, Icons[name]);
   });
 
+  /* ---------------- 说明图标 ℹ️（2.7.19）----------------
+     页面里原来铺开显示的功能介绍文字已收进 .np-info 里的 .np-info-txt（display:none）；
+     点 ℹ️ 时把它的内容弹到 body 上的固定浮层里（不会被设置页 .np-scroll 裁掉）。
+     状态 / 报错类文字不走这里，仍然直接显示。 */
+  (function setupInfoPop() {
+    let pop = null;
+    let cur = null;
+    function close() {
+      if (pop) pop.classList.remove('show');
+      if (cur) cur.classList.remove('is-open');
+      cur = null;
+    }
+    function ensure() {
+      if (pop) return pop;
+      pop = document.createElement('div');
+      pop.className = 'np-info-pop';
+      pop.id = 'npInfoPop';
+      document.body.appendChild(pop);
+      return pop;
+    }
+    function show(ico) {
+      const txt = ico.querySelector('.np-info-txt');
+      if (!txt) return;
+      const same = cur === ico;
+      close();
+      if (same) return;
+      ensure().innerHTML = txt.innerHTML;
+      pop.classList.add('show');
+      ico.classList.add('is-open');
+      cur = ico;
+      const r = ico.getBoundingClientRect();
+      const pw = pop.offsetWidth, ph = pop.offsetHeight;
+      const vw = window.innerWidth, vh = window.innerHeight;
+      pop.style.left = Math.max(8, Math.min(r.left - 6, vw - pw - 8)) + 'px';
+      let top = r.bottom + 8;
+      if (top + ph > vh - 8) top = Math.max(8, r.top - ph - 8);
+      pop.style.top = top + 'px';
+    }
+    document.addEventListener('click', function (e) {
+      const ico = e.target && e.target.closest ? e.target.closest('.np-info') : null;
+      if (ico) { e.preventDefault(); e.stopPropagation(); show(ico); return; }
+      if (pop && pop.contains(e.target)) return;
+      close();
+    }, true);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('resize', close);
+  })();
+
   app.use(ElementPlus);
   app.mount('#app');
 })();

@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/vendor/element-plus.css?v=1">
-<link rel="stylesheet" href="/css/app.css?v=101">
+<link rel="stylesheet" href="/css/app.css?v=102">
 </head>
 <body>
 <div id="app" v-cloak :class="{ 'np-settings-win': settingsWin }">
@@ -218,7 +218,7 @@
     <!-- 布局模式：拖动卡片换位置 / 换分组 -->
     <div class="np-layoutbar" v-if="layoutMode">
       <span class="np-lb-tip">
-        <b>布局模式</b> · 拖动卡片调整顺序，拖到别的分组即可换组
+        <b>布局模式</b><span class="np-info">ℹ️<span class="np-info-txt">拖动卡片调整顺序，拖到别的分组即可换组</span></span>
       </span>
       <span class="np-lb-dirty" v-if="layoutDirty">未保存</span>
       <el-button size="small" @click="quickAddGroup">+ 新建分组</el-button>
@@ -313,7 +313,7 @@
             </el-button>
           </div>
           <div class="np-scroll">
-            <div class="np-hint">分类就是首页的分组。建好后到首页点右上角汉堡里的「编辑布局」，把卡片拖进分组即可。用「排序」列的 ↑ ↓ 调整分组在首页的先后顺序。</div>
+            <span class="np-info">ℹ️<span class="np-info-txt">分类就是首页的分组。建好后到首页点右上角汉堡里的「编辑布局」，把卡片拖进分组即可。用「排序」列的 ↑ ↓ 调整分组在首页的先后顺序。</span></span>
             <table class="ep-table">
               <thead><tr>
                 <th class="c-chk">
@@ -490,7 +490,7 @@
             <!-- 排除名单：被排除的容器不会出现在「新发现」里，必须能看见、能一键放回 -->
             <div class="np-scan-sec" v-if="scanResult.excluded && scanResult.excluded.length">
               <div class="np-scan-head"><b>排除名单 {{ scanResult.excluded.length }} 个</b>
-                <span class="np-bar-tip">排除了就不会再导入；点「恢复」放回候选</span></div>
+                <span class="np-bar-tip"><span class="np-info">ℹ️<span class="np-info-txt">排除了就不会再导入；点「恢复」放回候选</span></span></span></div>
               <div class="np-excl">
                 <span class="np-excl-tag" v-for="x in scanResult.excluded" :key="x.name">
                   <span>{{ x.name }}<em v-if="!x.exists" class="np-excl-dead">容器已不存在</em></span>
@@ -515,7 +515,7 @@
         <!-- ---------------- 外观 ---------------- -->
         <el-tab-pane label="外观" name="look">
           <div class="np-scroll">
-          <div class="np-fold-tip">点分组标题即可收起 / 展开</div>
+          <div class="np-fold-tip"><span class="np-info">ℹ️<span class="np-info-txt">点分组标题即可收起 / 展开</span></span></div>
           <div class="np-sec foldable" :class="{ folded: !secFold['look:site'] }">
             <div class="np-sec-head" @click="toggleSec('look:site')">
               <span class="np-sec-title-txt">站点信息</span>
@@ -535,10 +535,8 @@
                 <el-button size="small" @click="useLogoUrl">使用</el-button>
                 <el-button size="small" @click="clearLogo">恢复默认</el-button>
               </div>
-              <div class="np-hint">
-                显示在左上角标题前，登录页也会用。建议正方形、128×128 以上的 PNG / SVG（透明底更好看）；
-                当前：<b>{{ s.site_logo ? '自定义图标' : '默认 ◆' }}</b>
-              </div>
+              <span class="np-info">ℹ️<span class="np-info-txt">显示在左上角标题前，登录页也会用。建议正方形、128×128 以上的 PNG / SVG（透明底更好看）；
+                当前：<b>{{ s.site_logo ? '自定义图标' : '默认 ◆' }}</b></span></span>
             </div>
             <div class="np-field"><label>副标题</label><el-input v-model="s.site_subtitle" size="small"></el-input></div>
             <div class="np-field"><label>页脚文字</label><el-input v-model="s.footer_text" size="small" placeholder="可留空"></el-input></div>
@@ -574,11 +572,9 @@
               当前：<b>{{ s.wallpaper || '默认渐变' }}</b>
               <span v-if="s.wallpaper && s.wallpaper.indexOf('http') === 0">（URL，已回填到上方）</span>
             </div>
-            <div class="np-hint">
-              横竖屏自适应：填 <code>/api/pc</code> 或 <code>/api/random</code> 这类地址会自动按方向换成
+            <span class="np-info">ℹ️<span class="np-info-txt">横竖屏自适应：填 <code>/api/pc</code> 或 <code>/api/random</code> 这类地址会自动按方向换成
               <code>/api/pc</code> / <code>/api/mobile</code>（手机竖屏取竖图、电脑横屏取横图，旋转屏幕自动换）；
-              其它接口可在地址里写 <code>{orientation}</code> 占位符。
-            </div>
+              其它接口可在地址里写 <code>{orientation}</code> 占位符。</span></span>
           </div>
           <div class="np-field row">
             <label>模糊</label>
@@ -597,7 +593,7 @@
           <div class="np-field">
             <label>随机壁纸</label>
             <el-switch v-model="s.wallpaper_random"></el-switch>
-            <div class="np-hint">每次刷新随机换一张。</div>
+            <span class="np-info">ℹ️<span class="np-info-txt">每次刷新随机换一张。</span></span>
           </div>
             </div>
           </div>
@@ -626,7 +622,7 @@
               <label>每行分组数</label>
               <div class="np-ctlrow">
                 <el-input-number v-model="s.columns" :min="0" :max="8" size="small" controls-position="right"></el-input-number>
-                <span class="np-hint">0=自适应，1=每个分类独占一行</span>
+                <span class="np-info">ℹ️<span class="np-info-txt">0=自适应，1=每个分类独占一行</span></span>
               </div>
             </div>
             <div class="np-field">
@@ -636,9 +632,7 @@
             <div class="np-field">
               <label>服务状态</label>
               <el-switch v-model="s.widgets_enabled"></el-switch>
-              <div class="np-hint">
-                在「项目」里给条目配上 API 地址，卡片就会显示下载速度、正在播放等实时信息（数据只在内网抓取，需登录可见）。
-              </div>
+              <span class="np-info">ℹ️<span class="np-info-txt">在「项目」里给条目配上 API 地址，卡片就会显示下载速度、正在播放等实时信息（数据只在内网抓取，需登录可见）。</span></span>
             </div>
             <div class="np-field row" v-if="s.widgets_enabled">
               <label>刷新间隔</label>
@@ -651,22 +645,20 @@
             <div class="np-field">
               <label>显示服务地址</label>
               <el-switch v-model="s.show_url"></el-switch>
-              <div class="np-hint">关掉更干净；单个条目可在编辑弹窗里单独覆盖。</div>
+              <span class="np-info">ℹ️<span class="np-info-txt">关掉更干净；单个条目可在编辑弹窗里单独覆盖。</span></span>
             </div>
             <div class="np-field">
               <label>容器状态灯</label>
               <el-switch v-model="s.status_dot"></el-switch>
-              <div class="np-hint">
-                容器卡片图标右下角的小圆点：<b>绿</b>=正常、<b>黄</b>=延迟偏高、<b>红</b>=访问不了（悬停看毫秒数）。
-                由面板从内网探测，跟随上面的刷新间隔；网站收藏卡片不显示。
-              </div>
+              <span class="np-info">ℹ️<span class="np-info-txt">容器卡片图标右下角的小圆点：<b>绿</b>=正常、<b>黄</b>=延迟偏高、<b>红</b>=访问不了（悬停看毫秒数）。
+                由面板从内网探测，跟随上面的刷新间隔；网站收藏卡片不显示。</span></span>
             </div>
             <div class="np-field row" v-if="s.status_dot">
               <label>延迟阈值</label>
               <div class="np-ctlrow">
                 <el-input-number v-model="s.status_slow_ms" :min="100" :max="10000" :step="100"
                                  size="small" controls-position="right"></el-input-number>
-                <span class="np-hint">毫秒，超过显示黄点</span>
+                <span class="np-hint">毫秒</span><span class="np-info">ℹ️<span class="np-info-txt">超过显示黄点</span></span>
               </div>
             </div>
             <div class="np-field">
@@ -675,21 +667,21 @@
                 <el-switch v-model="s.icon_online_fallback" active-text="在线图标库兜底"></el-switch>
                 <el-switch v-model="s.icon_letter_fallback" active-text="抓不到时用首字母占位"></el-switch>
               </div>
-              <div class="np-hint">站内抓不到时，用 <code>favicon.im</code> 按域名再取一次（能救回被 Cloudflare 拦的站点）；「首字母占位」给纯 API 容器本地生成字母图，不联网。抓取顺序：首页声明的 icon → 常见路径 → 在线图标库。</div>
+              <span class="np-info">ℹ️<span class="np-info-txt">站内抓不到时，用 <code>favicon.im</code> 按域名再取一次（能救回被 Cloudflare 拦的站点）；「首字母占位」给纯 API 容器本地生成字母图，不联网。抓取顺序：首页声明的 icon → 常见路径 → 在线图标库。</span></span>
             </div>
             </div>
           </div>
           </div>
           <div class="np-savebar">
             <el-button type="primary" :loading="busy" @click="saveSettings()">保存外观设置</el-button>
-            <span class="np-savebar-tip">改动即自动保存，按钮用于手动确认</span>
+            <span class="np-savebar-tip"><span class="np-info">ℹ️<span class="np-info-txt">改动即自动保存，按钮用于手动确认</span></span></span>
           </div>
         </el-tab-pane>
 
         <!-- ---------------- 网络与安全 ---------------- -->
         <el-tab-pane label="网络与安全" name="net">
           <div class="np-scroll">
-          <div class="np-fold-tip">点分组标题即可收起 / 展开</div>
+          <div class="np-fold-tip"><span class="np-info">ℹ️<span class="np-info-txt">点分组标题即可收起 / 展开</span></span></div>
           <div class="np-sec foldable" :class="{ folded: !secFold['net:addr'] }">
             <div class="np-sec-head" @click="toggleSec('net:addr')">
               <span class="np-sec-title-txt">地址与域名</span>
@@ -700,12 +692,12 @@
             <div class="np-field">
               <label>内网地址</label>
               <el-input v-model="s.host_lan_ip" size="small" placeholder="留空即按浏览器访问地址自动推导"></el-input>
-              <div class="np-hint">留空最省事：用内网 IP 打开面板，链接就自动用它。</div>
+              <span class="np-info">ℹ️<span class="np-info-txt">留空最省事：用内网 IP 打开面板，链接就自动用它。</span></span>
             </div>
             <div class="np-field">
               <label>外网域名</label>
               <el-input v-model="s.host_wan" size="small" placeholder="如 nas.example.com，可留空"></el-input>
-              <div class="np-hint">用于自动拼外网地址。</div>
+              <span class="np-info">ℹ️<span class="np-info-txt">用于自动拼外网地址。</span></span>
             </div>
             <div class="np-field row">
               <label>外网协议</label>
@@ -713,12 +705,12 @@
                 <button v-for="o in schemeOptions" :key="o" :class="{on: s.wan_scheme === o}"
                         @click="s.wan_scheme = o">{{ o }}</button>
               </div>
-              <div class="np-hint">frp 直通 TCP 时只有 <b>http</b> 能开，填 https 会打不开链接。</div>
+              <span class="np-info">ℹ️<span class="np-info-txt">frp 直通 TCP 时只有 <b>http</b> 能开，填 https 会打不开链接。</span></span>
             </div>
             <div class="np-field">
               <label>内网网段</label>
               <el-input v-model="s.lan_cidrs" type="textarea" :rows="3" size="small"></el-input>
-              <div class="np-hint">逗号分隔，用于判定「内网访问」。</div>
+              <span class="np-info">ℹ️<span class="np-info-txt">逗号分隔，用于判定「内网访问」。</span></span>
             </div>
             </div>
           </div>
@@ -734,12 +726,12 @@
               <label>外网访问域名</label>
               <el-input v-model="s.wan_hosts" size="small"
                         placeholder="如 nas.example.com,*.mydomain.com（逗号分隔）"></el-input>
-              <div class="np-hint">从 frp / 反代进来时服务端看到的仍是内网 IP，填上外网域名才判得准（支持 <code>*.example.com</code>）。</div>
+              <span class="np-info">ℹ️<span class="np-info-txt">从 frp / 反代进来时服务端看到的仍是内网 IP，填上外网域名才判得准（支持 <code>*.example.com</code>）。</span></span>
             </div>
             <div class="np-field">
               <label>用域名访问即视为外网</label>
               <el-switch v-model="s.domain_means_wan"></el-switch>
-              <div class="np-hint">内网也用域名访问（本地 DNS 解析到 NAS）就关掉。</div>
+              <span class="np-info">ℹ️<span class="np-info-txt">内网也用域名访问（本地 DNS 解析到 NAS）就关掉。</span></span>
             </div>
             <div class="np-field">
               <label>frp 自定义请求头</label>
@@ -747,12 +739,12 @@
                 <el-input v-model="s.frp_header_name" size="small" placeholder="头名，如 X-Navpage-Net"></el-input>
                 <el-input v-model="s.frp_header_value" size="small" placeholder="头值，如 wan（留空=只看头存在）"></el-input>
               </div>
-              <div class="np-hint">frp 的 HTTP 代理可在 frpc 里加 <code>requestHeaders.set.X-Navpage-Net = wan</code>，比按域名判更稳；TCP 代理不支持加头。</div>
+              <span class="np-info">ℹ️<span class="np-info-txt">frp 的 HTTP 代理可在 frpc 里加 <code>requestHeaders.set.X-Navpage-Net = wan</code>，比按域名判更稳；TCP 代理不支持加头。</span></span>
             </div>
             <div class="np-field">
               <label>信任 X-Forwarded-For</label>
               <el-switch v-model="s.trust_proxy"></el-switch>
-              <div class="np-hint">反向代理后面才需要开。</div>
+              <span class="np-info">ℹ️<span class="np-info-txt">反向代理后面才需要开。</span></span>
             </div>
             </div>
           </div>
@@ -767,7 +759,7 @@
             <div class="np-field">
               <label>自动内网 / 外网切换</label>
               <el-switch v-model="s.auto_switch"></el-switch>
-              <div class="np-hint">由浏览器探测内网是否可达来自动选链接；顶栏手动选内网 / 外网会覆盖它。</div>
+              <span class="np-info">ℹ️<span class="np-info-txt">由浏览器探测内网是否可达来自动选链接；顶栏手动选内网 / 外网会覆盖它。</span></span>
             </div>
             <div class="np-field row" v-if="!s.auto_switch">
               <label>固定使用</label>
@@ -793,21 +785,21 @@
             <div class="np-field">
               <label>扫描排除的容器名</label>
               <el-input v-model="s.scan_exclude" size="small" placeholder="如 redis-mp,lunatv-redis（逗号分隔）"></el-input>
-              <div class="np-hint">在「项目」页点「排除」会自动写进这里，重新扫描也不会再导回来；「恢复」反向操作。</div>
+              <span class="np-info">ℹ️<span class="np-info-txt">在「项目」页点「排除」会自动写进这里，重新扫描也不会再导回来；「恢复」反向操作。</span></span>
             </div>
             <div class="np-field">
               <label>跳过无端口映射的容器</label>
               <el-switch v-model="s.scan_hide_no_port"></el-switch>
-              <div class="np-hint">默认关闭：这类容器也会生成卡片，地址留空，到「项目」里手动补端口。</div>
+              <span class="np-info">ℹ️<span class="np-info-txt">默认关闭：这类容器也会生成卡片，地址留空，到「项目」里手动补端口。</span></span>
             </div>
             <div class="np-field">
               <label>自动扫描新容器</label>
               <div class="np-ctlrow">
                 <el-input v-model.number="s.auto_scan_min" size="small" style="max-width:110px"
                           placeholder="0"></el-input>
-                <span class="np-hint">分钟，填 0 = 关闭</span>
+                <span class="np-hint">分钟</span><span class="np-info">ℹ️<span class="np-info-txt">填 0 = 关闭</span></span>
               </div>
-              <div class="np-hint">开启后后台按这个间隔扫一遍 Docker：新容器自动建卡，并按网关设置补齐反代 / FRP 地址（手填过的地址不会被覆盖）。</div>
+              <span class="np-info">ℹ️<span class="np-info-txt">开启后后台按这个间隔扫一遍 Docker：新容器自动建卡，并按网关设置补齐反代 / FRP 地址（手填过的地址不会被覆盖）。</span></span>
             </div>
             </div>
           </div>
@@ -852,14 +844,15 @@
           <div class="np-savebar">
             <el-button type="primary" :loading="busy" @click="saveSettings()">保存网络设置</el-button>
             <el-button size="small" @click="reprobeLan">重新探测内网</el-button>
-            <span class="np-savebar-tip">{{ autoSaveAt ? '已自动保存 ' + autoSaveAt : '改动即自动保存，按钮用于手动确认' }}</span>
+            <span class="np-savebar-tip" v-if="autoSaveAt">已自动保存 {{ autoSaveAt }}</span>
+            <span class="np-savebar-tip" v-else><span class="np-info">ℹ️<span class="np-info-txt">改动即自动保存，按钮用于手动确认</span></span></span>
           </div>
         </el-tab-pane>
 
         <!-- ---------------- 网关（2.0.0 内置反代 + 证书 + DNS） ---------------- -->
         <el-tab-pane label="网关" name="gw">
           <div class="np-scroll">
-          <div class="np-fold-tip">点分组标题即可收起 / 展开</div>
+          <div class="np-fold-tip"><span class="np-info">ℹ️<span class="np-info-txt">点分组标题即可收起 / 展开</span></span></div>
             <div class="np-gwbar">
               <span :class="['np-dot', (gw.proxy && gw.proxy.running) ? 'ok' : 'off']"></span>
               <b>{{ (gw.proxy && gw.proxy.running) ? '反代运行中' : '反代未启动' }}</b>
@@ -880,7 +873,7 @@
                 <div class="np-field row">
                   <label>启用内置反代</label>
                   <el-switch v-model="s.gw_enabled"></el-switch>
-                  <div class="np-hint">启用后，卡片上的反代域名会被这个进程接住并转发到内网容器，不再需要 Lucky / Gately。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">启用后，卡片上的反代域名会被这个进程接住并转发到内网容器，不再需要 Lucky / Gately。</span></span>
                 </div>
                 <div class="np-field">
                   <label>监听端口</label>
@@ -892,26 +885,24 @@
                       <template #prepend>HTTPS</template>
                     </el-input>
                   </div>
-                  <div class="np-hint">容器里这两个端口要映射出来（compose 已默认 8081/18443）。NAS 的 80/443 被 fnOS 占着时，用路由器或 fnOS 的端口转发把外网 80/443 指到这两个端口即可。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">容器里这两个端口要映射出来（compose 已默认 8081/18443）。NAS 的 80/443 被 fnOS 占着时，用路由器或 fnOS 的端口转发把外网 80/443 指到这两个端口即可。</span></span>
                 </div>
                 <div class="np-field">
                   <label>根域名</label>
                   <el-input v-model="s.gw_root_domain" size="small" placeholder="example.com"></el-input>
-                  <div class="np-hint">卡片的反代域名默认是 <code>容器名.根域名</code>，可逐条改。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">卡片的反代域名默认是 <code>容器名.根域名</code>，可逐条改。</span></span>
                 </div>
                 <div class="np-field">
                   <label>子域前缀</label>
                   <el-input v-model="s.gw_sub_prefix" size="small" placeholder="留空 = 不加前缀"></el-input>
-                  <div class="np-hint">
-                    同一根域名被两套 NavPage 共用时（例如甲骨文本机跑一套、NAS 又用 FRP 指过来），
+                  <span class="np-info">ℹ️<span class="np-info-txt">同一根域名被两套 NavPage 共用时（例如甲骨文本机跑一套、NAS 又用 FRP 指过来），
                     给其中一边填前缀：填 <code>vps</code> 后自动生成的域名是 <code>vps-容器名.根域名</code>，
-                    同名容器就不会抢同一个域名。留空保持 <code>容器名.根域名</code>。
-                  </div>
+                    同名容器就不会抢同一个域名。留空保持 <code>容器名.根域名</code>。</span></span>
                 </div>
                 <div class="np-field row">
                   <label>用一张通配符证书</label>
                   <el-switch v-model="s.gw_wildcard"></el-switch>
-                  <div class="np-hint">开：只签 <code>*.根域名</code> 一张，所有卡片共用（推荐，续期也只有一张）。关：每个域名单独签。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">开：只签 <code>*.根域名</code> 一张，所有卡片共用（推荐，续期也只有一张）。关：每个域名单独签。</span></span>
                 </div>
                 <div class="np-field row">
                   <label>外网访问协议</label>
@@ -919,28 +910,26 @@
                     <button v-for="o in schemeOptions" :key="'gw' + o" :class="{ on: s.gw_wan_scheme === o }"
                             @click="s.gw_wan_scheme = o">{{ o }}</button>
                   </div>
-                  <div class="np-hint">生成的反代地址用 http 还是 https。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">生成的反代地址用 http 还是 https。</span></span>
                 </div>
                 <div class="np-field">
                   <label>外网地址端口</label>
                   <el-input v-model="s.gw_wan_port" size="small" placeholder="留空 = 跟随监听端口">
                     <template #prepend>端口</template>
                   </el-input>
-                  <div class="np-hint">
-                    卡片外网地址拼哪个端口。<b>留空</b> = 用上面的监听端口（NAS 常见，如 <code>域名:18443</code>）；
+                  <span class="np-info">ℹ️<span class="np-info-txt">卡片外网地址拼哪个端口。<b>留空</b> = 用上面的监听端口（NAS 常见，如 <code>域名:18443</code>）；
                     填 <code>0</code> = <b>不写端口</b>，直接走 80/443（VPS 上前面已有 nginx / 1Panel 终结 TLS 时选这个）；
-                    填 <code>666</code> = 固定用该端口。改完点「保存并应用」，卡片地址会自动重算。
-                  </div>
+                    填 <code>666</code> = 固定用该端口。改完点「保存并应用」，卡片地址会自动重算。</span></span>
                 </div>
                 <div class="np-field">
                   <label>转发目标主机</label>
                   <el-input v-model="s.gw_target_host" size="small" placeholder="留空自动取容器网关地址（推荐）"></el-input>
-                  <div class="np-hint">卡片内网地址里的 <code>{host}</code> / <code>127.0.0.1</code> 会换成这个主机；留空时自动用默认网关（即 NAS 宿主机），端口用容器映射出来的端口。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">卡片内网地址里的 <code>{host}</code> / <code>127.0.0.1</code> 会换成这个主机；留空时自动用默认网关（即 NAS 宿主机），端口用容器映射出来的端口。</span></span>
                 </div>
                 <div class="np-field row">
                   <label>转发到后端用 https</label>
                   <el-switch v-model="s.gw_verify_tls"></el-switch>
-                  <div class="np-hint">标签是「校验证书」：容器自签证书就关掉（默认关）。协议本身按端口猜：443/8443 → https，其余 http。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">标签是「校验证书」：容器自签证书就关掉（默认关）。协议本身按端口猜：443/8443 → https，其余 http。</span></span>
                 </div>
               </div>
             </div>
@@ -958,9 +947,7 @@
                 <div class="np-field row">
                   <label>启用 WAF</label>
                   <el-switch v-model="s.waf_enabled"></el-switch>
-                  <div class="np-hint">
-                    内置反代收到请求后先过一遍下面这些规则；命中就拦（或只记日志）。只作用于经过内置反代的域名。
-                  </div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">内置反代收到请求后先过一遍下面这些规则；命中就拦（或只记日志）。只作用于经过内置反代的域名。</span></span>
                 </div>
                 <div class="np-field row">
                   <label>工作模式</label>
@@ -968,7 +955,7 @@
                     <button :class="{ on: s.waf_mode !== 'monitor' }" @click="s.waf_mode = 'block'">拦截</button>
                     <button :class="{ on: s.waf_mode === 'monitor' }" @click="s.waf_mode = 'monitor'">观察</button>
                   </div>
-                  <div class="np-hint">先开「观察」跑几天，看下面的日志确认不误伤自己人，再切「拦截」。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">先开「观察」跑几天，看下面的日志确认不误伤自己人，再切「拦截」。</span></span>
                 </div>
                 <div class="np-field">
                   <label>IP 白名单</label>
@@ -979,24 +966,24 @@
                   <label>IP 黑名单</label>
                   <el-input v-model="s.waf_ip_deny" type="textarea" :rows="2" size="small"
                             placeholder="1.2.3.4, 5.6.7.0/24"></el-input>
-                  <div class="np-hint">支持单个 IP 和 CIDR，逗号或换行分隔。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">支持单个 IP 和 CIDR，逗号或换行分隔。</span></span>
                 </div>
                 <div class="np-field">
                   <label>扫描器 UA</label>
                   <el-input v-model="s.waf_ua_block" size="small"
                             placeholder="留空 = 用内置基线（sqlmap / nikto / nmap / nuclei …）"></el-input>
-                  <div class="np-hint">填了就只用你填的关键词；想在内置基线外再加，把基线关键词一起写上。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">填了就只用你填的关键词；想在内置基线外再加，把基线关键词一起写上。</span></span>
                 </div>
                 <div class="np-field">
                   <label>敏感路径</label>
                   <el-input v-model="s.waf_path_block" size="small"
                             placeholder="留空 = 用内置基线（/.env / .git/ /wp-admin /phpmyadmin …）"></el-input>
-                  <div class="np-hint">按「包含」匹配，不分大小写。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">按「包含」匹配，不分大小写。</span></span>
                 </div>
                 <div class="np-field row">
                   <label>拦 TRACE / DEBUG</label>
                   <el-switch v-model="s.waf_block_methods"></el-switch>
-                  <div class="np-hint">这类方法正常业务用不到，被探测时常见。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">这类方法正常业务用不到，被探测时常见。</span></span>
                 </div>
                 <div class="np-field">
                   <label>CC 限速</label>
@@ -1008,7 +995,7 @@
                       <template #prepend>窗口秒</template>
                     </el-input>
                   </div>
-                  <div class="np-hint">每 IP 在窗口内超过这个请求数就拦，0 = 不限速。压测/大流量下载时别开太小。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">每 IP 在窗口内超过这个请求数就拦，0 = 不限速。压测/大流量下载时别开太小。</span></span>
                 </div>
 
                 <div class="np-ctlrow" style="margin-top:10px">
@@ -1061,12 +1048,12 @@
                 <div class="np-field row">
                   <label>自动签发 / 续期</label>
                   <el-switch v-model="s.gw_auto_cert"></el-switch>
-                  <div class="np-hint">到期前 {{ s.gw_cert_days }} 天自动续。走 DNS-01：只需要下面 DNS 凭据，不占 80 端口。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">到期前 {{ s.gw_cert_days }} 天自动续。走 DNS-01：只需要下面 DNS 凭据，不占 80 端口。</span></span>
                 </div>
                 <div class="np-field">
                   <label>ACME 邮箱</label>
                   <el-input v-model="s.gw_acme_email" size="small" placeholder="you@example.com"></el-input>
-                  <div class="np-hint">Let's Encrypt 的到期提醒邮箱，也是账号标识。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">Let's Encrypt 的到期提醒邮箱，也是账号标识。</span></span>
                 </div>
                 <div class="np-field row">
                   <label>CA 环境</label>
@@ -1082,7 +1069,7 @@
                   <div class="np-field row">
                     <label>跳过证书校验</label>
                     <el-switch v-model="s.gw_acme_insecure"></el-switch>
-                    <div class="np-hint">只给自建 Pebble / step-ca 测试用。</div>
+                    <span class="np-info">ℹ️<span class="np-info-txt">只给自建 Pebble / step-ca 测试用。</span></span>
                   </div>
                 </div>
                 <div class="np-field row">
@@ -1128,7 +1115,7 @@
                     <label>API Token</label>
                     <el-input v-model="s.dns_creds.token" size="small" type="password" show-password
                               placeholder="Zone.DNS 编辑权限的 Token"></el-input>
-                    <div class="np-hint">Cloudflare 控制台 → 我的资料 → API 令牌 → 创建「编辑区域 DNS」。</div>
+                    <span class="np-info">ℹ️<span class="np-info-txt">Cloudflare 控制台 → 我的资料 → API 令牌 → 创建「编辑区域 DNS」。</span></span>
                   </div>
                 </template>
                 <template v-else-if="s.dns_provider === 'alidns'">
@@ -1139,7 +1126,7 @@
                   <div class="np-field">
                     <label>AccessKey Secret</label>
                     <el-input v-model="s.dns_creds.access_key_secret" size="small" type="password" show-password></el-input>
-                    <div class="np-hint">建议用只授「云解析 DNS」权限的子账号。</div>
+                    <span class="np-info">ℹ️<span class="np-info-txt">建议用只授「云解析 DNS」权限的子账号。</span></span>
                   </div>
                 </template>
                 <template v-else-if="s.dns_provider === 'dnspod'">
@@ -1147,7 +1134,7 @@
                     <label>Token（ID,Token）</label>
                     <el-input v-model="s.dns_creds.token" size="small" type="password" show-password
                               placeholder="12345,abcdef..."></el-input>
-                    <div class="np-hint">DNSPod 控制台 → 密钥管理 → DNSPod Token。</div>
+                    <span class="np-info">ℹ️<span class="np-info-txt">DNSPod 控制台 → 密钥管理 → DNSPod Token。</span></span>
                   </div>
                 </template>
                 <template v-else-if="s.dns_provider === 'webhook'">
@@ -1158,14 +1145,14 @@
                   <div class="np-field">
                     <label>签名密钥（可选）</label>
                     <el-input v-model="s.dns_creds.secret" size="small" type="password" show-password></el-input>
-                    <div class="np-hint">POST JSON：<code>{domain,type,value,ttl,action}</code>，action=set/del。</div>
+                    <span class="np-info">ℹ️<span class="np-info-txt">POST JSON：<code>{domain,type,value,ttl,action}</code>，action=set/del。</span></span>
                   </div>
                 </template>
                 <div class="np-field">
                   <el-button size="small" :loading="gwBusy === 'dnstest'" @click="gwDnsTest">测试凭据</el-button>
                   <el-button size="small" type="primary" :loading="gwBusy === 'save'" @click="gwSave">保存</el-button>
                   <el-input v-model.number="s.gw_dns_wait" size="small" style="width:110px" placeholder="等待秒数"></el-input>
-                  <span class="np-hint">写 TXT 后等待解析生效的秒数（默认 15，慢的供应商加到 60）。</span>
+                  <span class="np-info">ℹ️<span class="np-info-txt">写 TXT 后等待解析生效的秒数（默认 15，慢的供应商加到 60）。</span></span>
                 </div>
               </div>
             </div>
@@ -1180,13 +1167,13 @@
                 <div class="np-field row">
                   <label>扫描导入后自动反代</label>
                   <el-switch v-model="s.gw_auto_proxy"></el-switch>
-                  <div class="np-hint">扫描导入 / 全量同步 / 自动扫描时，给新卡片补 <code>容器名.根域名</code> 的反代地址、外网地址；开了 FRP 就一起补 FRP 地址，开了自动签发就顺带签证书。手填过的地址不会被覆盖。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">扫描导入 / 全量同步 / 自动扫描时，给新卡片补 <code>容器名.根域名</code> 的反代地址、外网地址；开了 FRP 就一起补 FRP 地址，开了自动签发就顺带签证书。手填过的地址不会被覆盖。</span></span>
                 </div>
                 <div class="np-field">
                   <el-button size="small" :loading="gwBusy === 'sync'" @click="gwSyncAll">同步所有卡片</el-button>
-                  <span class="np-hint">按当前卡片重算一遍反代域名 / FRP 地址（已有的不覆盖）。</span>
+                  <span class="np-info">ℹ️<span class="np-info-txt">按当前卡片重算一遍反代域名 / FRP 地址（已有的不覆盖）。</span></span>
                 </div>
-                <div class="np-hint">反代规则永远等于卡片数据：改卡片的「内网地址」或「反代域名」，路由下一次请求就生效，不用重启。</div>
+                <span class="np-info">ℹ️<span class="np-info-txt">反代规则永远等于卡片数据：改卡片的「内网地址」或「反代域名」，路由下一次请求就生效，不用重启。</span></span>
               </div>
             </div>
           </div>
@@ -1195,7 +1182,7 @@
         <!-- ---------------- DDNS ---------------- -->
         <el-tab-pane label="DDNS" name="ddns">
           <div class="np-scroll">
-          <div class="np-fold-tip">点分组标题即可收起 / 展开</div>
+          <div class="np-fold-tip"><span class="np-info">ℹ️<span class="np-info-txt">点分组标题即可收起 / 展开</span></span></div>
             <div class="np-gwbar">
               <span :class="['np-dot', (gw.ddns && gw.ddns.enabled) ? 'ok' : 'off']"></span>
               <b>{{ (gw.ddns && gw.ddns.enabled) ? 'DDNS 已启用' : 'DDNS 未启用' }}</b>
@@ -1217,12 +1204,12 @@
                 <div class="np-field">
                   <label>要更新的记录</label>
                   <el-input v-model="s.ddns_record" size="small" placeholder="home.example.com"></el-input>
-                  <div class="np-hint">A 记录会指向家里当前公网 IP；记录不存在会自动创建。DNS 服务商用「网关」页签里那套凭据。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">A 记录会指向家里当前公网 IP；记录不存在会自动创建。DNS 服务商用「网关」页签里那套凭据。</span></span>
                 </div>
                 <div class="np-field row">
                   <label>检查间隔（秒）</label>
                   <el-input v-model.number="s.ddns_interval" size="small" style="width:130px"></el-input>
-                  <div class="np-hint">只在 IP 变化时才调 API。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">只在 IP 变化时才调 API。</span></span>
                 </div>
                 <div class="np-field">
                   <label>IP 获取方式</label>
@@ -1231,7 +1218,7 @@
                     <el-radio-button value="nic">指定网卡</el-radio-button>
                     <el-radio-button value="static">手动填写</el-radio-button>
                   </el-radio-group>
-                  <div class="np-hint">机器走了代理/加速器时，在线探测拿到的是「代理出口 IP」，解析到域名上会打不开 —— 这时改用「指定网卡」，直接读本机网口的地址。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">机器走了代理/加速器时，在线探测拿到的是「代理出口 IP」，解析到域名上会打不开 —— 这时改用「指定网卡」，直接读本机网口的地址。</span></span>
                 </div>
                 <div class="np-field" v-if="s.ddns_ip_mode === 'nic'">
                   <label>网卡</label>
@@ -1244,7 +1231,7 @@
                     <el-button size="small" @click="gwLoadNics">刷新</el-button>
                     <el-button size="small" @click="gwIpTest">试一下</el-button>
                   </div>
-                  <div class="np-hint">读的是这块网卡的 IPv4：适合 VPS、光猫/路由器上直接拨号的机器（ppp0 / wan）；NAS 在 NAT 后面一般只看到 192.168.x.x，那种情况请用在线探测或手动填写。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">读的是这块网卡的 IPv4：适合 VPS、光猫/路由器上直接拨号的机器（ppp0 / wan）；NAS 在 NAT 后面一般只看到 192.168.x.x，那种情况请用在线探测或手动填写。</span></span>
                   <div class="np-hint np-warn" v-if="gwNics.length && s.ddns_nic && !nicIpv4(s.ddns_nic)">网卡「{{ s.ddns_nic }}」不存在或没拿到 IPv4（换机器、改网口名后常见）—— 重新选一块，或改用在线探测。</div>
                   <div class="np-hint np-warn" v-if="gwNet.bridge">当前是 bridge 网络的容器，只能看到容器自己的网卡（172.17.x）—— 想用「指定网卡」读宿主机真实网口，请把容器改成 <code>network_mode: host</code> 后重建。</div>
                   <div class="np-hint np-warn" v-if="isPrivateIp(nicIpv4(s.ddns_nic))">这块网卡是内网地址（{{ nicIpv4(s.ddns_nic) }}），解析到域名上外网打不开 —— 除非你把端口映射出去了，否则请改用在线探测。</div>
@@ -1255,12 +1242,12 @@
                     <el-input v-model="s.ddns_ip_static" size="small" placeholder="1.2.3.4" style="flex:1"></el-input>
                     <el-button size="small" @click="gwIpTest">试一下</el-button>
                   </div>
-                  <div class="np-hint">直接把这个 IP 写进 DNS 记录，不再探测。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">直接把这个 IP 写进 DNS 记录，不再探测。</span></span>
                 </div>
                 <div class="np-field" v-if="s.ddns_ip_mode === 'url'">
                   <label>探测源</label>
                   <el-input v-model="s.ddns_ip_sources" size="small" placeholder="留空用内置多源自动探测"></el-input>
-                  <div class="np-hint">逗号分隔的 URL，返回纯文本 IP 或 JSON 都行；留空时依次试 ipify / ipip / cloudflare。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">逗号分隔的 URL，返回纯文本 IP 或 JSON 都行；留空时依次试 ipify / ipip / cloudflare。</span></span>
                 </div>
                 <div class="np-field">
                   <el-button size="small" type="primary" :loading="gwBusy === 'save'" @click="gwSave">保存并应用</el-button>
@@ -1275,7 +1262,7 @@
         <!-- ---------------- FRP ---------------- -->
         <el-tab-pane label="FRP" name="frp">
           <div class="np-scroll">
-          <div class="np-fold-tip">点分组标题即可收起 / 展开</div>
+          <div class="np-fold-tip"><span class="np-info">ℹ️<span class="np-info-txt">点分组标题即可收起 / 展开</span></span></div>
             <div class="np-gwbar">
               <span :class="['np-dot', (gw.frp && gw.frp.running) ? 'ok' : 'off']"></span>
               <b>{{ (gw.frp && gw.frp.running) ? 'frpc 运行中' : 'frpc 未运行' }}</b>
@@ -1297,7 +1284,7 @@
                 <div class="np-field row">
                   <label>启用 FRP 隧道</label>
                   <el-switch v-model="s.frp_enabled"></el-switch>
-                  <div class="np-hint">本机跑 frpc 连到你自己的 frps（甲骨文 / 其他公网 VPS），每条卡片一条 HTTP 隧道。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">本机跑 frpc 连到你自己的 frps（甲骨文 / 其他公网 VPS），每条卡片一条 HTTP 隧道。</span></span>
                 </div>
                 <div class="np-field">
                   <label>服务器地址 / 端口</label>
@@ -1313,7 +1300,7 @@
                     <el-option label="websocket（ws 明文）" value="websocket"></el-option>
                     <el-option label="wss（443 反代，最常见的公网玩法）" value="wss"></el-option>
                   </el-select>
-                  <div class="np-hint">frps 挂在 nginx/OpenResty 后面、对外只有 443 时选 <code>wss</code>，端口填 443。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">frps 挂在 nginx/OpenResty 后面、对外只有 443 时选 <code>wss</code>，端口填 443。</span></span>
                   <div v-if="(s.frp_protocol||'tcp')==='tcp' && ['80','443','8080'].includes(String(s.frp_port||''))"
                        class="np-diag" style="margin-top:6px">
                     <b>注意：</b><span>tcp 直连不能填 {{ s.frp_port }} —— 那是网站端口。tcp 要填 frps 的 bindPort（默认 <b>7000</b>）；只有 wss 才填 443。</span>
@@ -1322,7 +1309,7 @@
                 <div class="np-field">
                   <label>代理名前缀</label>
                   <el-input v-model="s.frp_name_prefix" size="small" style="width:220px" placeholder="np-"></el-input>
-                  <div class="np-hint">同一个 frps 上还有别的 frpc（比如你原来的图形客户端）时，前缀能避免「proxy already exists」重名报错。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">同一个 frps 上还有别的 frpc（比如你原来的图形客户端）时，前缀能避免「proxy already exists」重名报错。</span></span>
                 </div>
                 <div class="np-field">
                   <label>Token</label>
@@ -1337,22 +1324,20 @@
                       <el-option label="https" value="https"></el-option>
                     </el-select>
                   </div>
-                  <div class="np-hint">frps 配了 <code>subdomainHost</code> 才用这一项（frps 的 vhost 端口在 80/443 时最省事）。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">frps 配了 <code>subdomainHost</code> 才用这一项（frps 的 vhost 端口在 80/443 时最省事）。</span></span>
                 </div>
                 <div class="np-field">
                   <label>自定义域名根后缀（customDomains）</label>
                   <div class="np-2col">
                     <el-input v-model="s.frp_domain" size="small" placeholder="o.example.com"></el-input>
                   </div>
-                  <div class="np-hint">frps 没开 <code>subdomainHost</code> 时用这个：每条卡片按 <code>容器名.后缀</code> 注册 customDomains，DNS 需把 <code>*.后缀</code> 解析到 frps，并由 frps 前面的 nginx 把该域名转到 frps 的 vhost HTTP 端口。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">frps 没开 <code>subdomainHost</code> 时用这个：每条卡片按 <code>容器名.后缀</code> 注册 customDomains，DNS 需把 <code>*.后缀</code> 解析到 frps，并由 frps 前面的 nginx 把该域名转到 frps 的 vhost HTTP 端口。</span></span>
                 </div>
                 <div class="np-field">
                   <label>子域前缀</label>
                   <el-input v-model="s.frp_sub_prefix" size="small" placeholder="留空 = 不加前缀"></el-input>
-                  <div class="np-hint">
-                    和另一台 NavPage 的同名容器撞域名时填（比如甲骨文本机反代也在用同一个后缀）：
-                    填 <code>nas</code> 后隧道域名变成 <code>nas-容器名.后缀</code>。改完点「应用配置」，隧道和卡片上的 FRP 地址会一起换。
-                  </div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">和另一台 NavPage 的同名容器撞域名时填（比如甲骨文本机反代也在用同一个后缀）：
+                    填 <code>nas</code> 后隧道域名变成 <code>nas-容器名.后缀</code>。改完点「应用配置」，隧道和卡片上的 FRP 地址会一起换。</span></span>
                 </div>
                 <div class="np-field">
                   <label>frps 的 HTTP / HTTPS 端口</label>
@@ -1360,7 +1345,7 @@
                     <el-input v-model.number="s.frp_vhost_http_port" size="small" placeholder="80"></el-input>
                     <el-input v-model.number="s.frp_vhost_https_port" size="small" placeholder="443"></el-input>
                   </div>
-                  <div class="np-hint">不是 80/443 时，生成的地址会自动带端口。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">不是 80/443 时，生成的地址会自动带端口。</span></span>
                 </div>
                 <div class="np-field">
                   <el-button size="small" type="primary" :loading="gwBusy === 'save'" @click="gwSave">保存</el-button>
@@ -1384,13 +1369,11 @@
         <!-- ---------------- 远程节点（2.1.0）：裸 VPS 一键部署 frps ---------------- -->
         <el-tab-pane label="远程节点" name="node">
           <div class="np-scroll">
-          <div class="np-fold-tip">点分组标题即可收起 / 展开</div>
-            <div class="np-hint">
-              填一台<b>裸 VPS</b>（能 SSH + 装了 Docker 就行，<b>不需要</b> 1Panel / 宝塔），点「部署」会自动：
+          <div class="np-fold-tip"><span class="np-info">ℹ️<span class="np-info-txt">点分组标题即可收起 / 展开</span></span></div>
+            <span class="np-info">ℹ️<span class="np-info-txt">填一台<b>裸 VPS</b>（能 SSH + 装了 Docker 就行，<b>不需要</b> 1Panel / 宝塔），点「部署」会自动：
               装 frps（可选 Caddy 终止 TLS）、补 <code>*.{{ nodeForm.root_domain || 'frp.你的域名' }}</code> 通配 A 记录、
               用内置 ACME 签通配证书推过去；之后点「用这个节点」就把参数写进 FRP 客户端。
-              重复部署 = 更新配置，幂等。
-            </div>
+              重复部署 = 更新配置，幂等。</span></span>
             <div class="np-sec foldable" :class="{ folded: !secFold['node:cfg'] }">
               <div class="np-sec-head" @click="toggleSec('node:cfg')">
                 <span class="np-sec-title-txt">节点配置</span>
@@ -1412,7 +1395,7 @@
                 <div class="np-field">
                   <label>SSH 用户</label>
                   <el-input v-model="nodeForm.ssh_user" size="small" placeholder="root" style="width:180px"></el-input>
-                  <div class="np-hint">需要 root，或能免密执行 docker 的用户（部署要跑 <code>docker compose</code>）。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">需要 root，或能免密执行 docker 的用户（部署要跑 <code>docker compose</code>）。</span></span>
                 </div>
                 <div class="np-field">
                   <label>认证方式</label>
@@ -1425,13 +1408,13 @@
                   <label>密码</label>
                   <el-input v-model="nodeForm.password" size="small" type="password" show-password
                             :placeholder="nodeForm.has_password ? '已保存，留空表示不改' : 'SSH 密码'"></el-input>
-                  <div class="np-hint">只存在本地数据库，接口返回一律打码。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">只存在本地数据库，接口返回一律打码。</span></span>
                 </div>
                 <div class="np-field" v-else>
                   <label>私钥</label>
                   <el-input v-model="nodeForm.key" size="small" type="textarea" :rows="4"
                             :placeholder="nodeForm.has_key ? '已保存，留空表示不改' : '-----BEGIN OPENSSH PRIVATE KEY-----'"></el-input>
-                  <div class="np-hint">支持 ed25519 / ecdsa / rsa（OpenSSH 格式）。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">支持 ed25519 / ecdsa / rsa（OpenSSH 格式）。</span></span>
                 </div>
                 <div class="np-field">
                   <label>接入形态</label>
@@ -1439,7 +1422,7 @@
                     <el-option label="Caddy 自动 HTTPS（占 80/443，推荐）" value="caddy"></el-option>
                     <el-option label="纯 HTTP（frps 直接占 80，不要证书）" value="http"></el-option>
                   </el-select>
-                  <div class="np-hint">Caddy 形态：站点走 <code>https:443</code>，frpc 直连 <code>tcp:7000</code>（TLS）；纯 HTTP 形态：全走 <code>http:80</code> + <code>tcp:7000</code>。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">Caddy 形态：站点走 <code>https:443</code>，frpc 直连 <code>tcp:7000</code>（TLS）；纯 HTTP 形态：全走 <code>http:80</code> + <code>tcp:7000</code>。</span></span>
                 </div>
                 <div class="np-field">
                   <label>frpc 怎么连</label>
@@ -1452,18 +1435,16 @@
                               :placeholder="'frp.' + (nodeForm.root_domain || 'example.com')"></el-input>
                     <el-input v-model.number="nodeForm.client_port" size="small" placeholder="443"></el-input>
                   </div>
-                  <div class="np-hint" v-if="nodeForm.client_mode === 'proxy'">
-                    frps 只监听本机回环，公网那层由你已有的 nginx / OpenResty 终结 TLS（导航页不碰 80/443）：
+                  <span class="np-info" v-if="nodeForm.client_mode === 'proxy'">ℹ️<span class="np-info-txt">frps 只监听本机回环，公网那层由你已有的 nginx / OpenResty 终结 TLS（导航页不碰 80/443）：
                     精确站点 <code>{{ nodeForm.client_host || ('frp.' + (nodeForm.root_domain || 'example.com')) }}</code> →
                     <code>127.0.0.1:{{ nodeForm.frps_bind_port || 7000 }}</code>，
                     卡片正则 <code>*.{{ nodeForm.root_domain || 'example.com' }}</code> →
-                    <code>127.0.0.1:{{ nodeForm.vhost_port || 8080 }}</code>；客户端用 <b>wss</b> 连 {{ nodeForm.client_port || 443 }}。
-                  </div>
+                    <code>127.0.0.1:{{ nodeForm.vhost_port || 8080 }}</code>；客户端用 <b>wss</b> 连 {{ nodeForm.client_port || 443 }}。</span></span>
                 </div>
                 <div class="np-field">
                   <label>FRP 域名后缀</label>
                   <el-input v-model="nodeForm.root_domain" size="small" placeholder="frp.example.com"></el-input>
-                  <div class="np-hint">卡片地址 = <code>容器名.这个后缀</code>；自动加的记录是 <code>*.{{ nodeForm.root_domain || 'frp.example.com' }}</code>（走「设置 → 证书」里的 DNS 服务商）。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">卡片地址 = <code>容器名.这个后缀</code>；自动加的记录是 <code>*.{{ nodeForm.root_domain || 'frp.example.com' }}</code>（走「设置 → 证书」里的 DNS 服务商）。</span></span>
                 </div>
                 <div class="np-field">
                   <label>frps 端口 / Token</label>
@@ -1471,17 +1452,17 @@
                     <el-input v-model.number="nodeForm.frps_bind_port" size="small" placeholder="7000"></el-input>
                     <el-input v-model="nodeForm.token" size="small" placeholder="留空自动生成"></el-input>
                   </div>
-                  <div class="np-hint">frps 的 bindPort（frpc 直连用的那个），不是 vhost 端口。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">frps 的 bindPort（frpc 直连用的那个），不是 vhost 端口。</span></span>
                 </div>
                 <div class="np-field">
                   <label>vhost 端口</label>
                   <el-input v-model.number="nodeForm.vhost_port" size="small" placeholder="http 模式默认 80 / caddy 模式默认 8080" style="width:340px"></el-input>
-                  <div class="np-hint">80/443 已被别的服务占用，或者想用非标准端口时填这里（如 8180）。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">80/443 已被别的服务占用，或者想用非标准端口时填这里（如 8180）。</span></span>
                 </div>
                 <div class="np-field">
                   <label>frps 镜像（高级）</label>
                   <el-input v-model="nodeForm.frps_image" size="small" placeholder="fatedier/frps:v0.61.1" style="width:340px"></el-input>
-                  <div class="np-hint">对端已有 frpc 客户端时填对应版本的 frps（frp 要求两端版本接近），例如 <code>fatedier/frps:v0.71.0</code>。</div>
+                  <span class="np-info">ℹ️<span class="np-info-txt">对端已有 frpc 客户端时填对应版本的 frps（frp 要求两端版本接近），例如 <code>fatedier/frps:v0.71.0</code>。</span></span>
                 </div>
                 <div class="np-field">
                   <div class="np-ctlrow">
@@ -1566,11 +1547,9 @@
               </span>
               <el-button size="small" :loading="imgPermBusy" @click="checkImgPerm">重新自检</el-button>
             </div>
-            <div class="np-hint">
-              这里显示的是<b>上一次检查的结果</b>（打开页面不会自动去查，省得每次进来都等和耗 Docker Hub 配额）；
+            <span class="np-info">ℹ️<span class="np-info-txt">这里显示的是<b>上一次检查的结果</b>（打开页面不会自动去查，省得每次进来都等和耗 Docker Hub 配额）；
               要看最新状态点左上「检查更新」，一次检查的结果缓存 {{ Math.round((s.image_check_cache || 3600) / 60) }} 分钟。
-              Docker Hub 按 IP 限流匿名查询，一次扫几十个很容易整片 429（现象就是「一直显示不出来更新」），填镜像源可绕开。
-            </div>
+              Docker Hub 按 IP 限流匿名查询，一次扫几十个很容易整片 429（现象就是「一直显示不出来更新」），填镜像源可绕开。</span></span>
             <div class="np-sec foldable" :class="{ folded: !secFold['img:upd'] }">
               <div class="np-sec-head" @click="toggleSec('img:upd')">
                 <span class="np-sec-title-txt">更新设置</span>
@@ -1584,7 +1563,7 @@
                 <label>镜像源</label>
                 <el-input v-model="s.image_mirror" size="small"
                           placeholder="https://docker.1panel.live，只对 Docker Hub 镜像生效"></el-input>
-                <div class="np-hint">直连镜像站、不占 Docker Hub 配额，通常 1~3 秒返回；查不到时自动回退下面的代理。</div>
+                <span class="np-info">ℹ️<span class="np-info-txt">直连镜像站、不占 Docker Hub 配额，通常 1~3 秒返回；查不到时自动回退下面的代理。</span></span>
               </div>
               <div class="np-field">
                 <label>代理（兜底）</label>
@@ -1602,11 +1581,9 @@
               <div class="np-field">
                 <label>允许从面板更新镜像</label>
                 <el-switch v-model="s.allow_image_update"></el-switch>
-                <div class="np-hint">
-                  面板没挂 docker.sock，要用它更新得<b>两把锁同时打开</b>：① 这个开关；
+                <span class="np-info">ℹ️<span class="np-info-txt">面板没挂 docker.sock，要用它更新得<b>两把锁同时打开</b>：① 这个开关；
                   ② 给 <code>navpage-socket-proxy</code> 加上 <code>POST=1 ALLOW_START=1 ALLOW_STOP=1</code> 并重启它。
-                  只开①会报 403。②等于把宿主机 root 能力交给面板，请自行权衡；不开也能用「检查更新」手动更新。
-                </div>
+                  只开①会报 403。②等于把宿主机 root 能力交给面板，请自行权衡；不开也能用「检查更新」手动更新。</span></span>
               </div>
               </div>
             </div>
@@ -1625,7 +1602,7 @@
                 <label>定时检查</label>
                 <div class="np-ctlrow">
                   <el-switch v-model="s.image_auto_check"></el-switch>
-                  <span class="np-hint">关掉时后台完全不跑</span>
+                  <span class="np-info">ℹ️<span class="np-info-txt">关掉时后台完全不跑</span></span>
                 </div>
               </div>
               <template v-if="s.image_auto_check">
@@ -1640,10 +1617,8 @@
                               placeholder="0 3 * * *"></el-input>
                   </div>
                 </div>
-                <div class="np-hint">
-                  5 段 cron：<b>分 时 日 月 周</b>。例：<code>0 3 * * *</code> 每天 3 点 ·
-                  <code>0 */6 * * *</code> 每 6 小时 · <code>0 3 * * 0</code> 每周日 3 点（周日写 0 或 7）。
-                </div>
+                <span class="np-info">ℹ️<span class="np-info-txt">5 段 cron：<b>分 时 日 月 周</b>。例：<code>0 3 * * *</code> 每天 3 点 ·
+                  <code>0 */6 * * *</code> 每 6 小时 · <code>0 3 * * 0</code> 每周日 3 点（周日写 0 或 7）。</span></span>
                 <div class="np-hint np-warn-txt" v-if="imgAuto && !imgAuto.valid">
                   这个表达式认不出来，定时检查不会执行。
                 </div>
@@ -1685,7 +1660,7 @@
                 <label>定时清理</label>
                 <div class="np-ctlrow">
                   <el-switch v-model="s.image_auto_prune"></el-switch>
-                  <span class="np-hint">关掉时后台完全不跑</span>
+                  <span class="np-info">ℹ️<span class="np-info-txt">关掉时后台完全不跑</span></span>
                 </div>
               </div>
               <template v-if="s.image_auto_prune">
@@ -1713,12 +1688,10 @@
                   <button v-for="o in pruneModes" :key="o.v" :class="{on: s.image_prune_mode === o.v}"
                           @click="s.image_prune_mode = o.v">{{ o.t }}</button>
                 </div>
-                <div class="np-hint">
-                  <b>悬空镜像</b>：没有标签的 &lt;none&gt; 中间层，最安全（等同 <code>docker image prune</code>）。
+                <span class="np-info">ℹ️<span class="np-info-txt"><b>悬空镜像</b>：没有标签的 &lt;none&gt; 中间层，最安全（等同 <code>docker image prune</code>）。
                   <b>未被使用</b>：连有标签但没容器用的也删（等同 <code>docker image prune -a</code>，
                   会删掉「拉过还没跑」的镜像和上一版备份，删了就没了）。
-                  两种范围都<b>不会碰正在或曾经被容器用过的镜像</b>——停止中的容器也算「在用」。
-                </div>
+                  两种范围都<b>不会碰正在或曾经被容器用过的镜像</b>——停止中的容器也算「在用」。</span></span>
               </div>
               <div class="np-field">
                 <label>白名单</label>
@@ -1730,7 +1703,7 @@
                 <div class="np-keep-list" v-if="keepList.length">
                   <el-tag v-for="k in keepList" :key="k" size="small" closable @close="delKeep(k)">{{ k }}</el-tag>
                 </div>
-                <div class="np-hint">白名单里的镜像永远不清理，支持 <code>*</code> 通配（如 <code>linuxserver/*</code>）。</div>
+                <span class="np-info">ℹ️<span class="np-info-txt">白名单里的镜像永远不清理，支持 <code>*</code> 通配（如 <code>linuxserver/*</code>）。</span></span>
               </div>
               <div class="np-field row">
                 <label>手动清理</label>
@@ -1840,7 +1813,7 @@
           </div>
           <div class="np-savebar">
             <el-button type="primary" :loading="busy" @click="saveSettings()">保存镜像设置</el-button>
-            <span class="np-savebar-tip">改动即自动保存，按钮用于手动确认</span>
+            <span class="np-savebar-tip"><span class="np-info">ℹ️<span class="np-info-txt">改动即自动保存，按钮用于手动确认</span></span></span>
           </div>
         </el-tab-pane>
 
@@ -1859,31 +1832,31 @@
           <el-form label-width="110px" size="small" style="max-width:760px">
             <el-form-item label="企业 ID">
               <el-input v-model="ntCorpid" clearable placeholder="ww1a2b3c4d5e6f7g8h"></el-input>
-              <p class="np-hint">企业微信后台 → 我的企业 → 企业 ID（CorpId）</p>
+              <span class="np-info">ℹ️<span class="np-info-txt">企业微信后台 → 我的企业 → 企业 ID（CorpId）</span></span>
             </el-form-item>
             <el-form-item label="应用 Secret">
               <el-input v-model="ntSecret" type="password" show-password clearable placeholder="应用管理 → 自建应用 → Secret"></el-input>
-              <p class="np-hint">只存在面板本地数据库，不会回传到浏览器以外</p>
+              <span class="np-info">ℹ️<span class="np-info-txt">只存在面板本地数据库，不会回传到浏览器以外</span></span>
             </el-form-item>
             <el-form-item label="AgentId">
               <el-input v-model="ntAgentid" clearable placeholder="1000005"></el-input>
-              <p class="np-hint">应用管理 → 自建应用 → AgentId（纯数字）</p>
+              <span class="np-info">ℹ️<span class="np-info-txt">应用管理 → 自建应用 → AgentId（纯数字）</span></span>
             </el-form-item>
             <el-form-item label="接收人">
               <el-input v-model="ntTouser" clearable placeholder="@all"></el-input>
-              <p class="np-hint">@all = 应用可见范围内所有人；也可填成员账号，多个用 | 分隔</p>
+              <span class="np-info">ℹ️<span class="np-info-txt">@all = 应用可见范围内所有人；也可填成员账号，多个用 | 分隔</span></span>
             </el-form-item>
             <el-form-item label="接口地址">
               <el-input v-model="ntApi" clearable placeholder="https://qyapi.weixin.qq.com"></el-input>
-              <p class="np-hint">留空走官方接口；海外或受限网络可填自建反代（如 https://wx.o.hhxin.top）</p>
+              <span class="np-info">ℹ️<span class="np-info-txt">留空走官方接口；海外或受限网络可填自建反代（如 https://wx.o.hhxin.top）</span></span>
             </el-form-item>
             <el-form-item label="面板地址">
               <el-input v-model="ntPanelUrl" clearable placeholder="https://navpage.o.hhxin.top"></el-input>
-              <p class="np-hint">卡片点开后跳转的地址，留空则不跳转</p>
+              <span class="np-info">ℹ️<span class="np-info-txt">卡片点开后跳转的地址，留空则不跳转</span></span>
             </el-form-item>
             <el-form-item label="重复抑制">
               <el-input-number v-model="ntCooldown" :min="0" :max="86400" :step="60" controls-position="right" style="width:150px"></el-input-number>
-              <span class="np-hint" style="margin-left:10px">秒 · frp/节点事件至少 1800 秒；每 45 秒探测一次，连续 3 次失败才报断开</span>
+              <span class="np-hint" style="margin-left:10px">秒</span><span class="np-info">ℹ️<span class="np-info-txt">frp/节点事件至少 1800 秒；每 45 秒探测一次，连续 3 次失败才报断开</span></span>
             </el-form-item>
             <el-form-item label="通知事件">
               <el-checkbox-group v-model="ntEvents" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 12px">
@@ -1918,12 +1891,10 @@
 
         <el-tab-pane label="Compose" name="compose">
           <div class="np-scroll">
-          <div class="np-fold-tip">点分组标题即可收起 / 展开</div>
-            <div class="np-hint">
-              扫描 <code>{{ cmpRoot || '/vol1/1000/docker' }}</code> 下的 compose 文件，可直接改 YAML 并「保存并重构」。
+          <div class="np-fold-tip"><span class="np-info">ℹ️<span class="np-info-txt">点分组标题即可收起 / 展开</span></span></div>
+            <span class="np-info">ℹ️<span class="np-info-txt">扫描 <code>{{ cmpRoot || '/vol1/1000/docker' }}</code> 下的 compose 文件，可直接改 YAML 并「保存并重构」。
               保存前会跑 <code>docker compose config</code> 校验，写不进去的坏配置不会落盘；
-              每次保存会在同目录留一份 <code>.bak-时间戳</code>（只留最近 10 份）。
-            </div>
+              每次保存会在同目录留一份 <code>.bak-时间戳</code>（只留最近 10 份）。</span></span>
             <div class="np-bar">
               <el-button size="small" type="primary" @click="openComposeNew()">新建项目</el-button>
               <el-button size="small" :loading="cmpLoading" @click="loadCompose()">重新扫描</el-button>
@@ -1984,13 +1955,11 @@
         <!-- ---------------- 备份与恢复（2.2.0） ---------------- -->
         <el-tab-pane label="备份与恢复" name="backup">
           <div class="np-scroll">
-          <div class="np-fold-tip">点分组标题即可收起 / 展开</div>
-            <div class="np-hint">
-              一个备份包 = <b>全部卡片与分类</b> + <b>全部设置</b>（图标地址、内网/外网地址、外观、网关、FRP、DDNS、WAF、自动扫描等）
+          <div class="np-fold-tip"><span class="np-info">ℹ️<span class="np-info-txt">点分组标题即可收起 / 展开</span></span></div>
+            <span class="np-info">ℹ️<span class="np-info-txt">一个备份包 = <b>全部卡片与分类</b> + <b>全部设置</b>（图标地址、内网/外网地址、外观、网关、FRP、DDNS、WAF、自动扫描等）
               + <b>本地图标库、壁纸、左上角 logo、网关证书</b>。
               新建容器后装好导航页，在这里恢复这一个 zip，就回到和现在一模一样的状态。
-              <br>备份包含密码哈希、DDNS/FRP 令牌、证书私钥，<b>请当作机密文件保管</b>。
-            </div>
+              <br>备份包含密码哈希、DDNS/FRP 令牌、证书私钥，<b>请当作机密文件保管</b>。</span></span>
             <div class="np-bar">
               <el-button size="small" type="primary" :loading="bkBusy" @click="bkExport">备份并下载</el-button>
               <el-button size="small" :loading="bkBusy" @click="bkSnapshot">备份到服务器</el-button>
@@ -2002,7 +1971,7 @@
 
             <div class="np-scan-sec">
               <div class="np-scan-head"><b>从备份恢复</b>
-                <span class="np-bar-tip">恢复 = 整体替换，会先自动留一份「恢复前」快照用于回滚</span></div>
+                <span class="np-bar-tip"><span class="np-info">ℹ️<span class="np-info-txt">恢复 = 整体替换，会先自动留一份「恢复前」快照用于回滚</span></span></span></div>
               <div class="np-bar">
                 <el-upload :auto-upload="false" :show-file-list="false" accept=".zip" :on-change="bkPickFile">
                   <el-button size="small">选择备份包…</el-button>
@@ -2083,12 +2052,12 @@
         <span class="np-colon">:</span>
         <el-input v-model="editItem.port_frp" size="small" class="np-port" placeholder="留空"></el-input>
       </div>
-      <div class="np-hint">点下面的「生成反代 / FRP 地址」自动填好：FRP 只需要在「设置 → FRP」里开了隧道（不用配根域名），反代才需要根域名。</div>
+      <span class="np-info">ℹ️<span class="np-info-txt">点下面的「生成反代 / FRP 地址」自动填好：FRP 只需要在「设置 → FRP」里开了隧道（不用配根域名），反代才需要根域名。</span></span>
     </div>
     <div class="np-field">
       <label>路径后缀（可选）</label>
       <el-input v-model="editItem.url_path" size="small" placeholder="/ui/zashboard/"></el-input>
-      <div class="np-hint">界面挂在子路径下的服务填这里（如 mihomo 的 zashboard 是 <code>/ui/zashboard/</code>），会自动拼到内网 / 外网 / FRP 三个地址后面。</div>
+      <span class="np-info">ℹ️<span class="np-info-txt">界面挂在子路径下的服务填这里（如 mihomo 的 zashboard 是 <code>/ui/zashboard/</code>），会自动拼到内网 / 外网 / FRP 三个地址后面。</span></span>
     </div>
     <div class="np-field row">
       <label>这个卡片用哪个地址</label>
@@ -2098,19 +2067,17 @@
         <el-option label="固定用反代外网" value="wan"></el-option>
         <el-option label="固定用 FRP" value="frp"></el-option>
       </el-select>
-      <div class="np-hint">「跟随右上角」= 你点 自动/内网/外网/FRP 时它跟着变；选了固定档就永远用那一个，那一档没地址时自动回落。</div>
+      <span class="np-info">ℹ️<span class="np-info-txt">「跟随右上角」= 你点 自动/内网/外网/FRP 时它跟着变；选了固定档就永远用那一个，那一档没地址时自动回落。</span></span>
     </div>
     <div class="np-field row" v-if="editItem.id">
       <el-button size="small" :loading="gwProxying === editItem.id" @click="gwProxyItem(editItem)">生成反代 / FRP 地址</el-button>
       <span class="np-hint" v-if="editItem.proxy_domain">反代域名：<b>{{ editItem.proxy_domain }}</b></span>
     </div>
-    <div class="np-hint">
-      地址和端口分开填：平时换服务只需要改右边端口号，地址（<code>{scheme}://{host}</code> 或内网 IP）不用动。
+    <span class="np-info">ℹ️<span class="np-info-txt">地址和端口分开填：平时换服务只需要改右边端口号，地址（<code>{scheme}://{host}</code> 或内网 IP）不用动。
       端口留空就是不加端口。<br>
       支持占位符：<code>{host}</code> 换成当前访问地址的主机名（局域网访问就是 NAS 的 IP，
       外网访问就是域名），<code>{scheme}</code> 换成当前模式对应的协议。
-      扫描导入的条目默认写成 <code>{scheme}://{host}:端口</code>，内网外网自动各用各的地址。
-    </div>
+      扫描导入的条目默认写成 <code>{scheme}://{host}:端口</code>，内网外网自动各用各的地址。</span></span>
     <div class="np-field">
       <label>图标（可留空，留空显示首字母）</label>
       <div class="np-iconrow">
@@ -2123,15 +2090,11 @@
         <el-button size="small" plain :loading="iconFetching" @click="fetchItemIcon">抓取图标</el-button>
         <el-button size="small" type="primary" plain @click="openIconPicker">图标库</el-button>
       </div>
-      <div class="np-hint">
-        「抓取图标」= 拿上面填的网址去站点抓 favicon 存进本地图标库（换个地址再点一次即可重抓）。
-        抓不到多半是站点没有 favicon，或要登录才能打开。
-      </div>
-      <div class="np-hint">
-        在线图标库来自 GitHub 公开仓库（默认 <code>homarr-labs/dashboard-icons</code>，可在图标库弹窗的
+      <span class="np-info">ℹ️<span class="np-info-txt">「抓取图标」= 拿上面填的网址去站点抓 favicon 存进本地图标库（换个地址再点一次即可重抓）。
+        抓不到多半是站点没有 favicon，或要登录才能打开。</span></span>
+      <span class="np-info">ℹ️<span class="np-info-txt">在线图标库来自 GitHub 公开仓库（默认 <code>homarr-labs/dashboard-icons</code>，可在图标库弹窗的
         「图标源管理」里添加更多仓库，支持多个）。
-        选中的图标会下载到数据目录 <code>data/icons/</code> 永久保存，其他卡片也能直接复用。
-      </div>
+        选中的图标会下载到数据目录 <code>data/icons/</code> 永久保存，其他卡片也能直接复用。</span></span>
     </div>
     <div class="np-field">
       <label>描述</label>
@@ -2149,14 +2112,14 @@
                      :label="p.icon + ' ' + p.label" :value="p.type"></el-option>
         </el-select>
       </div>
-      <div class="np-hint" v-if="wdgHint">{{ wdgHint }}</div>
+      <span class="np-info" v-if="wdgHint">ℹ️<span class="np-info-txt">{{ wdgHint }}</span></span>
       <template v-if="editItem.widget && editItem.widget.type">
         <div class="np-field" v-for="f in wdgFields" :key="f.k">
           <label>{{ f.t }}</label>
           <el-input v-model="editItem.widget[f.k]" size="small"
                     :type="f.pw ? 'password' : 'text'" :show-password="!!f.pw"
                     :placeholder="f.ph || ''"></el-input>
-          <div class="np-hint" v-if="f.hint">{{ f.hint }}</div>
+          <span class="np-info" v-if="f.hint">ℹ️<span class="np-info-txt">{{ f.hint }}</span></span>
         </div>
         <div>
           <el-button size="small" :loading="wdgTesting" @click="testWidget">测试连接</el-button>
@@ -2205,14 +2168,12 @@
       <label>反代域名</label>
       <el-input v-model="gwDlg.domain" size="small" placeholder="emby.example.com（留空 = 容器名.根域名）"
                 @keyup.enter="saveGwDlg(true)"></el-input>
-      <div class="np-hint">
-        {{ gwDlg.name }} 转发到 <code>{{ gwDlg.target || '卡片没填内网地址' }}</code>。这里改的域名就是内置网关里的那条路由，保存后立即重载生效。
-      </div>
+      <span class="np-info">ℹ️<span class="np-info-txt">{{ gwDlg.name }} 转发到 <code>{{ gwDlg.target || '卡片没填内网地址' }}</code>。这里改的域名就是内置网关里的那条路由，保存后立即重载生效。</span></span>
     </div>
     <div class="np-field">
       <label>证书</label>
       <el-checkbox v-model="gwDlg.issue" label="同时签发 / 续期证书"></el-checkbox>
-      <div class="np-hint">不勾也能用（浏览器会提示证书不匹配）；配好 DNS 凭据后可自动签通配符证书。</div>
+      <span class="np-info">ℹ️<span class="np-info-txt">不勾也能用（浏览器会提示证书不匹配）；配好 DNS 凭据后可自动签通配符证书。</span></span>
     </div>
     <div class="np-hint" v-if="!gwDlg.gwEnabled" style="margin-top:6px">
       内置反代现在是关闭状态：域名会照常写进卡片，外网要等「设置 → 网关」里开启并配好端口才生效。
@@ -2298,11 +2259,9 @@
           <el-input v-model="newLibLabel" size="small" class="np-lib-inp" placeholder="备注名（可选）"></el-input>
           <el-button size="small" type="primary" :loading="iconLibBusy === 'add'" @click="addIconLib">添加</el-button>
         </div>
-        <div class="np-hint">
-          支持任意 <b>GitHub 公开仓库</b>（可以是几个图标的仓库，也可以是几万个的图标库）。
+        <span class="np-info">ℹ️<span class="np-info-txt">支持任意 <b>GitHub 公开仓库</b>（可以是几个图标的仓库，也可以是几万个的图标库）。
           识别 <code>svg / png / webp / ico / jpg / gif</code>，一级子目录自动当格式分组（默认优先 svg）。
-          清单缓存 7 天，加进来时会自动拉一次；搜索时缺清单也会按需拉。
-        </div>
+          清单缓存 7 天，加进来时会自动拉一次；搜索时缺清单也会按需拉。</span></span>
         <div class="np-lib-list">
           <div class="np-lib-row" v-for="l in iconLibs" :key="l.id">
             <div class="np-lib-main">
@@ -2422,7 +2381,7 @@
       </el-form-item>
       <el-form-item label="地址前缀">
         <el-input v-model="sourceForm.prefix" placeholder="http://<对端公网 IP>:"></el-input>
-        <div class="np-muted">卡片内网地址 = 前缀 + 容器端口；容器有 nav.url.lan 标签时以标签为准。</div>
+        <div class="np-muted"><span class="np-info">ℹ️<span class="np-info-txt">卡片内网地址 = 前缀 + 容器端口；容器有 nav.url.lan 标签时以标签为准。</span></span></div>
       </el-form-item>
       <el-form-item label="自动建卡">
         <el-switch v-model="sourceForm.auto_import"></el-switch>
@@ -2440,10 +2399,7 @@
 
   <!-- 采集源：Agent 安装命令 / 令牌 -->
   <el-dialog v-model="tokenDlg" title="Agent 安装命令" width="640px" append-to-body>
-    <div class="np-muted" style="margin-bottom:8px">
-      在对端主机（需要 docker）执行下面这条命令即可，纯出站上报，不用开放任何端口。
-      令牌只显示一次：换机器或重装时点「轮换令牌」重新生成。
-    </div>
+    <div class="np-muted" style="margin-bottom:8px"><span class="np-info">ℹ️<span class="np-info-txt">在对端主机（需要 docker）执行下面这条命令即可，纯出站上报，不用开放任何端口。令牌只显示一次：换机器或重装时点「轮换令牌」重新生成。</span></span></div>
     <div class="np-agent-base">
       <div class="np-agent-base-hd">
         <span>面板地址</span>
@@ -2458,14 +2414,10 @@
       <div class="np-hint np-warn-txt" v-if="baseIsPrivate(agentBase)">
         这是内网 / 本机地址，对端 VPS 连不到 —— 换成公网域名或公网 IP（如 https://nav.example.com）。
       </div>
-      <div class="np-hint" v-else>
-        默认已按「上次公网访问地址 → 设置里的外网地址 → DDNS 域名」挑好，可下拉换或直接手填。
-      </div>
+      <span class="np-info" v-else>ℹ️<span class="np-info-txt">默认已按「上次公网访问地址 → 设置里的外网地址 → DDNS 域名」挑好，可下拉换或直接手填。</span></span>
     </div>
     <pre class="np-cmd">{{ agentCmd }}</pre>
-    <div class="np-muted" style="margin-top:8px">
-      面板和对端不在同一台机器、命令里又要填 127.0.0.1 时，给 docker run 加 <code>--network host</code>。
-    </div>
+    <div class="np-muted" style="margin-top:8px"><span class="np-info">ℹ️<span class="np-info-txt">面板和对端不在同一台机器、命令里又要填 127.0.0.1 时，给 docker run 加 <code>--network host</code>。</span></span></div>
     <template #footer>
       <el-button size="small" @click="tokenDlg = false">关闭</el-button>
       <el-button size="small" @click="copyAgentCmd">复制命令</el-button>
@@ -2507,6 +2459,6 @@
 <script src="/vendor/element-plus.min.js"></script>
 <script src="/vendor/element-icons.min.js"></script>
 <script src="/vendor/axios.min.js"></script>
-<script src="/js/app.js?v=101"></script>
+<script src="/js/app.js?v=102"></script>
 </body>
 </html>

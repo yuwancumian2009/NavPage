@@ -20,9 +20,6 @@
   function applyUiTheme(v, persist) {
     const resolved = (v === 'dark') || ((v === 'auto' || !v) && darkMq && darkMq.matches) ? 'dark' : 'light';
     document.documentElement.classList.toggle('dark', resolved === 'dark');
-    document.documentElement.style.colorScheme = resolved;
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', resolved === 'dark' ? '#0e1012' : '#f3f5f8');
     document.documentElement.setAttribute('data-ui-theme', resolved);
     if (persist !== false) { try { localStorage.setItem(UI_THEME_KEY, v || 'auto'); } catch (e) {} }
   }

@@ -33,7 +33,7 @@
     </div>
   </div>
 
-  <div class="np-shell" v-else :class="['np-theme-' + (s.card_theme || 'glass'), { 'np-has-wall': !!s.wallpaper }]" :style="{ '--np-card-min': cardMin }">
+  <div class="np-shell" v-else :class="'np-theme-' + (s.card_theme || 'glass')" :style="{ '--np-card-min': cardMin }">
     <!-- 顶栏 -->
     <header class="np-top">
       <div class="np-brand">

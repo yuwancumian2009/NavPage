@@ -55,6 +55,7 @@ DEFAULT_SETTINGS = {
     "wallpaper_dim": 25,
     "wallpaper_random": False,
     "card_theme": "glass",      # glass | solid | dark
+    "ui_theme": "auto",         # 界面主题 light | auto | dark（2.7.20 飞牛风格）
     "card_size": "lg",          # lg=大（沿用原大卡）| xs=小（纯图标方形）
     "columns": 1,               # 每行分组数：1=每个分类独占一行（0=自适应流式打包）
     "show_desc": True,
@@ -417,6 +418,7 @@ def public_settings():
         "wallpaper_dim": s["wallpaper_dim"],
         "wallpaper_random": s["wallpaper_random"],
         "card_theme": s["card_theme"],
+        "ui_theme": s.get("ui_theme", "auto"),
         "card_size": s["card_size"],
         "columns": s["columns"],
         "show_desc": s["show_desc"],

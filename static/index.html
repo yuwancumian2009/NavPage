@@ -11,6 +11,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/vendor/element-plus.css?v=1">
 <link rel="stylesheet" href="/css/app.css?v=102">
+<link rel="stylesheet" href="/css/fnos.css?v=1">
 </head>
 <body>
 <div id="app" v-cloak :class="{ 'np-settings-win': settingsWin }">
@@ -32,7 +33,7 @@
     </div>
   </div>
 
-  <div class="np-shell" v-else :class="'np-theme-' + (s.card_theme || 'glass')" :style="{ '--np-card-min': cardMin }">
+  <div class="np-shell" v-else :class="['np-theme-' + (s.card_theme || 'glass'), { 'np-has-wall': !!s.wallpaper }]" :style="{ '--np-card-min': cardMin }">
     <!-- 顶栏 -->
     <header class="np-top">
       <div class="np-brand">
@@ -231,7 +232,7 @@
   <!-- 设置：屏幕正中的整块页面（不是浏览器新窗口，也不是右侧抽屉） -->
   <el-dialog v-model="adminOpen" class="np-settings-dialog" :show-close="false" :with-header="false"
              :close-on-click-modal="false" append-to-body>
-    <div class="np-admin">
+    <div class="np-admin" :data-grp="adminGroup">
       <div class="np-admin-head">
         <span class="np-admin-title">管理控制台</span>
         <span class="np-admin-actions">
@@ -239,6 +240,12 @@
           <el-button v-if="token" size="small" type="danger" plain @click="logout">退出</el-button>
           <el-button size="small" text @click="closeAdmin">关闭</el-button>
         </span>
+      </div>
+
+      <!-- 2.7.20：13 个设置页签收敛成 4 个核心视图（顶部分段切换；组内再分段） -->
+      <div class="np-tab-groups" v-if="token">
+        <button v-for="g in adminGroups" :key="g.k" :class="{on: adminGroup === g.k}"
+                @click="setAdminGroup(g)">{{ g.t }}</button>
       </div>
 
       <!-- 未登录 -->
@@ -604,6 +611,13 @@
               <i class="np-sec-caret">▾</i>
             </div>
             <div class="np-sec-body" v-show="secFold['look:card']">
+            <div class="np-field">
+            <label>界面主题</label>
+            <div class="np-seg">
+              <button v-for="o in uiThemeOptions" :key="o.v" :class="{on: (s.ui_theme || 'auto') === o.v}"
+                      @click="s.ui_theme = o.v">{{ o.t }}</button>
+            </div>
+            </div>
             <div class="np-field">
             <label>卡片风格</label>
             <div class="np-seg">

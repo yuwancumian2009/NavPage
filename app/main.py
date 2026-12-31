@@ -4540,7 +4540,7 @@ if os.path.isdir(STATIC_DIR):
             html = open(os.path.join(STATIC_DIR, "index.html"), encoding="utf-8").read()
         except OSError:
             raise HTTPException(404, "index.html missing")
-        for rel in ("js/app.js", "css/app.css"):
+        for rel in ("js/app.js", "css/app.css", "css/fnos.css"):
             v = _asset_ver(rel)
             if v:
                 html = re.sub(r"(/%s\?v=)[0-9a-f]+" % re.escape(rel), r"\g<1>" + v, html)

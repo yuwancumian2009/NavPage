@@ -13,6 +13,21 @@
                           // 顺带和组间间隔 GROUP_GAP 统一。
   const GROUP_GAP = 12;   // 组间横向间隔（与 .np-main 的 column-gap 保持一致）
 
+  /* ---------------- 界面主题（2.7.20 飞牛风格）：light | auto | dark ----------------
+     html.dark 同时驱动 Element Plus 变量与 fnos.css 皮肤；localStorage 缓存首屏防闪。 */
+  const UI_THEME_KEY = 'navpage_ui_theme';
+  const darkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function applyUiTheme(v, persist) {
+    const resolved = (v === 'dark') || ((v === 'auto' || !v) && darkMq && darkMq.matches) ? 'dark' : 'light';
+    document.documentElement.classList.toggle('dark', resolved === 'dark');
+    document.documentElement.style.colorScheme = resolved;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', resolved === 'dark' ? '#0e1012' : '#f3f5f8');
+    document.documentElement.setAttribute('data-ui-theme', resolved);
+    if (persist !== false) { try { localStorage.setItem(UI_THEME_KEY, v || 'auto'); } catch (e) {} }
+  }
+  applyUiTheme((function () { try { return localStorage.getItem(UI_THEME_KEY) || 'auto'; } catch (e) { return 'auto'; } })(), false);
+
   const app = createApp({
     setup() {
       /* ---------------- 基础状态 ---------------- */
@@ -30,6 +45,23 @@
       const token = ref(localStorage.getItem(TOKEN_KEY) || '');
       const adminOpen = ref(false);
       const tab = ref('items');
+      /* 2.7.20：设置页 13 个页签收敛成 4 个核心视图（顶部一级分段 + 组内二级分段） */
+      const adminGroups = [
+        { k: 'content', t: '内容', tabs: ['items', 'cats', 'scan'] },
+        { k: 'look', t: '外观', tabs: ['look'] },
+        { k: 'net', t: '网络', tabs: ['net', 'gw', 'ddns', 'frp', 'node'] },
+        { k: 'ops', t: '系统', tabs: ['images', 'notify', 'compose', 'backup'] },
+      ];
+      const adminGroup = ref('content');
+      function setAdminGroup(g) {
+        adminGroup.value = g.k;
+        if (g.tabs.indexOf(tab.value) === -1) tab.value = g.tabs[0];
+        nextTick(function () { try { centerTab(); } catch (e) {} });
+      }
+      watch(tab, function (t) {
+        const g = adminGroups.find(function (x) { return x.tabs.indexOf(t) !== -1; });
+        if (g) adminGroup.value = g.k;
+      });
       // ---- 通知（企业微信群机器人）
       const ntEnabled = ref(false);
       const ntCorpid = ref('');
@@ -95,6 +127,11 @@
       const themeOptions = [
         { v: 'glass', t: '毛玻璃' },
         { v: 'solid', t: '纯白' },
+        { v: 'dark', t: '深色' }
+      ];
+      const uiThemeOptions = [
+        { v: 'light', t: '浅色' },
+        { v: 'auto', t: '跟随系统' },
         { v: 'dark', t: '深色' }
       ];
       // 卡片尺寸（2026-10-16 重构）：只剩两档。
@@ -3677,6 +3714,16 @@
         }
       });
 
+      /* 主题联动：设置里的 ui_theme → html.dark；跟随系统时监听系统切换 */
+      watch(function () { return s.value.ui_theme; }, function (v) {
+        if (v) applyUiTheme(v);
+      }, { immediate: true });
+      if (darkMq && darkMq.addEventListener) {
+        darkMq.addEventListener('change', function () {
+          if ((s.value.ui_theme || 'auto') === 'auto') applyUiTheme('auto', false);
+        });
+      }
+
       return {
         s, groups, network, locked, q, pw, busy, engineIdx, wallpapers, wallUrlInput,
         token, adminOpen, tab, items, categories, docker, scanResult, scanning, autocatting,
@@ -3685,7 +3732,8 @@
         agentBase, agentBases, onAgentBaseChange, baseIsPrivate,
         agoText, loadSources, openSourceDlg, editSource, saveSource, toggleSource, delSource,
         showAgentCmd, rotateSource, copyAgentCmd,
-        modeChoice, modeOptions, lanProbe, reprobeLan, probeText, probeUrlText, themeOptions, sizeOptions, schemeOptions, isMobile, centerTab,
+        modeChoice, modeOptions, lanProbe, reprobeLan, probeText, probeUrlText, themeOptions, uiThemeOptions, sizeOptions, schemeOptions, isMobile, centerTab,
+        adminGroups, adminGroup, setAdminGroup,
         sizeOptionsCat, sizeOptionsItem, sizeOf, spanOf, cardStyle, setCatSize,
         clock, dateStr, wallpaperUrl, bgStyle, cardMin, groupStyle, filteredGroups,
         initial, colorOf, hostOf, onIconError, onCardClick, catName, countInCat, cardTitle,

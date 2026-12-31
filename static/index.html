@@ -318,9 +318,9 @@
                        :disabled="!selCats.length" @click="bulkDelCats">
               批量删除<span v-if="selCats.length">（{{ selCats.length }}）</span>
             </el-button>
+              <span class="np-info">ℹ️<span class="np-info-txt">分类就是首页的分组。建好后到首页点右上角汉堡里的「编辑布局」，把卡片拖进分组即可。用「排序」列的 ↑ ↓ 调整分组在首页的先后顺序。</span></span>
           </div>
           <div class="np-scroll">
-            <span class="np-info">ℹ️<span class="np-info-txt">分类就是首页的分组。建好后到首页点右上角汉堡里的「编辑布局」，把卡片拖进分组即可。用「排序」列的 ↑ ↓ 调整分组在首页的先后顺序。</span></span>
             <table class="ep-table">
               <thead><tr>
                 <th class="c-chk">
@@ -1175,7 +1175,7 @@
               <div class="np-sec-head" @click="toggleSec('gw:auto')">
                 <span class="np-sec-title-txt">卡片自动联动</span>
                 <span class="np-sec-sum">{{ s.gw_auto_proxy ? '新容器自动反代' : '手动生成' }}</span>
-                <i class="np-sec-caret">▾</i>
+                <span class="np-info">ℹ️<span class="np-info-txt">反代规则永远等于卡片数据：改卡片的「内网地址」或「反代域名」，路由下一次请求就生效，不用重启。</span></span> <i class="np-sec-caret">▾</i>
               </div>
               <div class="np-sec-body" v-show="secFold['gw:auto']">
                 <div class="np-field row">
@@ -1187,7 +1187,6 @@
                   <el-button size="small" :loading="gwBusy === 'sync'" @click="gwSyncAll">同步所有卡片</el-button>
                   <span class="np-info">ℹ️<span class="np-info-txt">按当前卡片重算一遍反代域名 / FRP 地址（已有的不覆盖）。</span></span>
                 </div>
-                <span class="np-info">ℹ️<span class="np-info-txt">反代规则永远等于卡片数据：改卡片的「内网地址」或「反代域名」，路由下一次请求就生效，不用重启。</span></span>
               </div>
             </div>
           </div>
@@ -1384,13 +1383,13 @@
         <el-tab-pane label="远程节点" name="node">
           <div class="np-scroll">
           <div class="np-fold-tip"><span class="np-info">ℹ️<span class="np-info-txt">点分组标题即可收起 / 展开</span></span></div>
-            <span class="np-info">ℹ️<span class="np-info-txt">填一台<b>裸 VPS</b>（能 SSH + 装了 Docker 就行，<b>不需要</b> 1Panel / 宝塔），点「部署」会自动：
-              装 frps（可选 Caddy 终止 TLS）、补 <code>*.{{ nodeForm.root_domain || 'frp.你的域名' }}</code> 通配 A 记录、
-              用内置 ACME 签通配证书推过去；之后点「用这个节点」就把参数写进 FRP 客户端。
-              重复部署 = 更新配置，幂等。</span></span>
             <div class="np-sec foldable" :class="{ folded: !secFold['node:cfg'] }">
               <div class="np-sec-head" @click="toggleSec('node:cfg')">
                 <span class="np-sec-title-txt">节点配置</span>
+                <span class="np-info">ℹ️<span class="np-info-txt">填一台<b>裸 VPS</b>（能 SSH + 装了 Docker 就行，<b>不需要</b> 1Panel / 宝塔），点「部署」会自动：
+              装 frps（可选 Caddy 终止 TLS）、补 <code>*.{{ nodeForm.root_domain || 'frp.你的域名' }}</code> 通配 A 记录、
+              用内置 ACME 签通配证书推过去；之后点「用这个节点」就把参数写进 FRP 客户端。
+              重复部署 = 更新配置，幂等。</span></span>
                 <span class="np-sec-sum">{{ nodeForm.root_domain ? (nodeForm.root_domain + ' · ' + nodeForm.host) : '未填写' }}</span>
                 <i class="np-sec-caret">▾</i>
               </div>
@@ -1544,6 +1543,9 @@
               共 {{ imgRows.length }} 个容器 · <b class="np-warn-txt">{{ imgOutdated }}</b> 个可更新
               <span class="np-checked-at">· 上次检查：{{ imgCheckedText }}</span>
             </span>
+              <span class="np-info">ℹ️<span class="np-info-txt">这里显示的是<b>上一次检查的结果</b>（打开页面不会自动去查，省得每次进来都等和耗 Docker Hub 配额）；
+              要看最新状态点左上「检查更新」，一次检查的结果缓存 {{ Math.round((s.image_check_cache || 3600) / 60) }} 分钟。
+              Docker Hub 按 IP 限流匿名查询，一次扫几十个很容易整片 429（现象就是「一直显示不出来更新」），填镜像源可绕开。</span></span>
           </div>
           <div class="np-scroll">
             <div class="np-perm-warn" v-if="imgAllow === false">
@@ -1561,9 +1563,6 @@
               </span>
               <el-button size="small" :loading="imgPermBusy" @click="checkImgPerm">重新自检</el-button>
             </div>
-            <span class="np-info">ℹ️<span class="np-info-txt">这里显示的是<b>上一次检查的结果</b>（打开页面不会自动去查，省得每次进来都等和耗 Docker Hub 配额）；
-              要看最新状态点左上「检查更新」，一次检查的结果缓存 {{ Math.round((s.image_check_cache || 3600) / 60) }} 分钟。
-              Docker Hub 按 IP 限流匿名查询，一次扫几十个很容易整片 429（现象就是「一直显示不出来更新」），填镜像源可绕开。</span></span>
             <div class="np-sec foldable" :class="{ folded: !secFold['img:upd'] }">
               <div class="np-sec-head" @click="toggleSec('img:upd')">
                 <span class="np-sec-title-txt">更新设置</span>
@@ -1609,7 +1608,8 @@
                   <template v-if="s.image_auto_update"> · 自动更新</template>
                 </span>
                 <span class="np-sec-sum" v-else>已关闭</span>
-                <i class="np-sec-caret">▾</i>
+                <span class="np-info">ℹ️<span class="np-info-txt">5 段 cron：<b>分 时 日 月 周</b>。例：<code>0 3 * * *</code> 每天 3 点 ·
+                  <code>0 */6 * * *</code> 每 6 小时 · <code>0 3 * * 0</code> 每周日 3 点（周日写 0 或 7）。</span></span> <i class="np-sec-caret">▾</i>
               </div>
               <div class="np-sec-body" v-show="secFold['img:chk']">
               <div class="np-field row">
@@ -1631,8 +1631,6 @@
                               placeholder="0 3 * * *"></el-input>
                   </div>
                 </div>
-                <span class="np-info">ℹ️<span class="np-info-txt">5 段 cron：<b>分 时 日 月 周</b>。例：<code>0 3 * * *</code> 每天 3 点 ·
-                  <code>0 */6 * * *</code> 每 6 小时 · <code>0 3 * * 0</code> 每周日 3 点（周日写 0 或 7）。</span></span>
                 <div class="np-hint np-warn-txt" v-if="imgAuto && !imgAuto.valid">
                   这个表达式认不出来，定时检查不会执行。
                 </div>
@@ -1844,33 +1842,34 @@
                     title="还缺应用凭证：企业ID / 应用 Secret / AgentId 都填齐并保存后，测试按钮才会真正发得出去"
                     style="margin-bottom:10px;max-width:760px"></el-alert>
           <el-form label-width="110px" size="small" style="max-width:760px">
-            <el-form-item label="企业 ID">
+            <el-form-item>
+              <template #label>企业 ID <span class="np-info">ℹ️<span class="np-info-txt">企业微信后台 → 我的企业 → 企业 ID（CorpId）</span></span></template>
               <el-input v-model="ntCorpid" clearable placeholder="ww1a2b3c4d5e6f7g8h"></el-input>
-              <span class="np-info">ℹ️<span class="np-info-txt">企业微信后台 → 我的企业 → 企业 ID（CorpId）</span></span>
             </el-form-item>
-            <el-form-item label="应用 Secret">
+            <el-form-item>
+              <template #label>应用 Secret <span class="np-info">ℹ️<span class="np-info-txt">只存在面板本地数据库，不会回传到浏览器以外</span></span></template>
               <el-input v-model="ntSecret" type="password" show-password clearable placeholder="应用管理 → 自建应用 → Secret"></el-input>
-              <span class="np-info">ℹ️<span class="np-info-txt">只存在面板本地数据库，不会回传到浏览器以外</span></span>
             </el-form-item>
-            <el-form-item label="AgentId">
+            <el-form-item>
+              <template #label>AgentId <span class="np-info">ℹ️<span class="np-info-txt">应用管理 → 自建应用 → AgentId（纯数字）</span></span></template>
               <el-input v-model="ntAgentid" clearable placeholder="1000005"></el-input>
-              <span class="np-info">ℹ️<span class="np-info-txt">应用管理 → 自建应用 → AgentId（纯数字）</span></span>
             </el-form-item>
-            <el-form-item label="接收人">
+            <el-form-item>
+              <template #label>接收人 <span class="np-info">ℹ️<span class="np-info-txt">@all = 应用可见范围内所有人；也可填成员账号，多个用 | 分隔</span></span></template>
               <el-input v-model="ntTouser" clearable placeholder="@all"></el-input>
-              <span class="np-info">ℹ️<span class="np-info-txt">@all = 应用可见范围内所有人；也可填成员账号，多个用 | 分隔</span></span>
             </el-form-item>
-            <el-form-item label="接口地址">
+            <el-form-item>
+              <template #label>接口地址 <span class="np-info">ℹ️<span class="np-info-txt">留空走官方接口；海外或受限网络可填自建反代（如 https://wx.o.hhxin.top）</span></span></template>
               <el-input v-model="ntApi" clearable placeholder="https://qyapi.weixin.qq.com"></el-input>
-              <span class="np-info">ℹ️<span class="np-info-txt">留空走官方接口；海外或受限网络可填自建反代（如 https://wx.o.hhxin.top）</span></span>
             </el-form-item>
-            <el-form-item label="面板地址">
+            <el-form-item>
+              <template #label>面板地址 <span class="np-info">ℹ️<span class="np-info-txt">卡片点开后跳转的地址，留空则不跳转</span></span></template>
               <el-input v-model="ntPanelUrl" clearable placeholder="https://navpage.o.hhxin.top"></el-input>
-              <span class="np-info">ℹ️<span class="np-info-txt">卡片点开后跳转的地址，留空则不跳转</span></span>
             </el-form-item>
-            <el-form-item label="重复抑制">
+            <el-form-item>
+              <template #label>重复抑制 <span class="np-info">ℹ️<span class="np-info-txt">frp/节点事件至少 1800 秒；每 45 秒探测一次，连续 3 次失败才报断开</span></span></template>
               <el-input-number v-model="ntCooldown" :min="0" :max="86400" :step="60" controls-position="right" style="width:150px"></el-input-number>
-              <span class="np-hint" style="margin-left:10px">秒</span><span class="np-info">ℹ️<span class="np-info-txt">frp/节点事件至少 1800 秒；每 45 秒探测一次，连续 3 次失败才报断开</span></span>
+              <span class="np-hint" style="margin-left:10px">秒</span>
             </el-form-item>
             <el-form-item label="通知事件">
               <el-checkbox-group v-model="ntEvents" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 12px">
@@ -1906,14 +1905,14 @@
         <el-tab-pane label="Compose" name="compose">
           <div class="np-scroll">
           <div class="np-fold-tip"><span class="np-info">ℹ️<span class="np-info-txt">点分组标题即可收起 / 展开</span></span></div>
-            <span class="np-info">ℹ️<span class="np-info-txt">扫描 <code>{{ cmpRoot || '/vol1/1000/docker' }}</code> 下的 compose 文件，可直接改 YAML 并「保存并重构」。
-              保存前会跑 <code>docker compose config</code> 校验，写不进去的坏配置不会落盘；
-              每次保存会在同目录留一份 <code>.bak-时间戳</code>（只留最近 10 份）。</span></span>
             <div class="np-bar">
               <el-button size="small" type="primary" @click="openComposeNew()">新建项目</el-button>
               <el-button size="small" :loading="cmpLoading" @click="loadCompose()">重新扫描</el-button>
               <span class="np-bar-tip" v-if="cmpRows.length">共 {{ cmpRows.length }} 个项目</span>
               <span class="np-err-txt" v-if="cmpError">{{ cmpError }}</span>
+              <span class="np-info">ℹ️<span class="np-info-txt">扫描 <code>{{ cmpRoot || '/vol1/1000/docker' }}</code> 下的 compose 文件，可直接改 YAML 并「保存并重构」。
+              保存前会跑 <code>docker compose config</code> 校验，写不进去的坏配置不会落盘；
+              每次保存会在同目录留一份 <code>.bak-时间戳</code>（只留最近 10 份）。</span></span>
             </div>
             <table class="ep-table np-cmp-table" v-if="cmpRows.length">
               <thead>
@@ -1970,10 +1969,6 @@
         <el-tab-pane label="备份与恢复" name="backup">
           <div class="np-scroll">
           <div class="np-fold-tip"><span class="np-info">ℹ️<span class="np-info-txt">点分组标题即可收起 / 展开</span></span></div>
-            <span class="np-info">ℹ️<span class="np-info-txt">一个备份包 = <b>全部卡片与分类</b> + <b>全部设置</b>（图标地址、内网/外网地址、外观、网关、FRP、DDNS、WAF、自动扫描等）
-              + <b>本地图标库、壁纸、左上角 logo、网关证书</b>。
-              新建容器后装好导航页，在这里恢复这一个 zip，就回到和现在一模一样的状态。
-              <br>备份包含密码哈希、DDNS/FRP 令牌、证书私钥，<b>请当作机密文件保管</b>。</span></span>
             <div class="np-bar">
               <el-button size="small" type="primary" :loading="bkBusy" @click="bkExport">备份并下载</el-button>
               <el-button size="small" :loading="bkBusy" @click="bkSnapshot">备份到服务器</el-button>
@@ -1981,6 +1976,10 @@
               <span class="np-bar-tip">
                 每天自动备份一次（{{ bkAuto ? '已开启' : '已关闭' }}），每种保留最近 {{ bkKeep }} 份
               </span>
+              <span class="np-info">ℹ️<span class="np-info-txt">一个备份包 = <b>全部卡片与分类</b> + <b>全部设置</b>（图标地址、内网/外网地址、外观、网关、FRP、DDNS、WAF、自动扫描等）
+              + <b>本地图标库、壁纸、左上角 logo、网关证书</b>。
+              新建容器后装好导航页，在这里恢复这一个 zip，就回到和现在一模一样的状态。
+              <br>备份包含密码哈希、DDNS/FRP 令牌、证书私钥，<b>请当作机密文件保管</b>。</span></span>
             </div>
 
             <div class="np-scan-sec">
@@ -2393,9 +2392,10 @@
       <el-form-item label="名称">
         <el-input v-model="sourceForm.name" placeholder="甲骨文/圣何塞"></el-input>
       </el-form-item>
-      <el-form-item label="地址前缀">
+      <el-form-item>
+              <template #label>地址前缀 <span class="np-info">ℹ️<span class="np-info-txt">卡片内网地址 = 前缀 + 容器端口；容器有 nav.url.lan 标签时以标签为准。</span></span></template>
         <el-input v-model="sourceForm.prefix" placeholder="http://<对端公网 IP>:"></el-input>
-        <div class="np-muted"><span class="np-info">ℹ️<span class="np-info-txt">卡片内网地址 = 前缀 + 容器端口；容器有 nav.url.lan 标签时以标签为准。</span></span></div>
+        <div class="np-muted"></div>
       </el-form-item>
       <el-form-item label="自动建卡">
         <el-switch v-model="sourceForm.auto_import"></el-switch>
